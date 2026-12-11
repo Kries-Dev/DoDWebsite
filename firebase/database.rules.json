@@ -1,0 +1,63 @@
+{
+  "rules": {
+    "recrepo": {
+      "admins": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": false
+        }
+      },
+      "categories": {
+        ".read": true,
+        ".write": "auth != null && root.child('recrepo/admins/' + auth.uid).val() === true",
+        "$cat": {
+          ".validate": "newData.hasChildren(['name', 'open', 'active']) && newData.child('name').isString() && newData.child('name').val().length <= 60"
+        }
+      },
+      "assignments": {
+        ".read": "auth != null && root.child('recrepo/admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('recrepo/admins/' + auth.uid).val() === true",
+        "$emailKey": {
+          ".read": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase().replace('.', ',') === $emailKey"
+        }
+      },
+      "users": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('recrepo/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.hasChildren(['username', 'createdAt']) && newData.parent().parent().child('usernames').child(newData.child('username').val().toLowerCase()).val() === auth.uid"
+        }
+      },
+      "usernames": {
+        ".read": true,
+        "$name": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+          ".validate": "$name.matches(/^[a-z0-9_-]{3,20}$/)"
+        }
+      },
+      "recs": {
+        ".read": true,
+        ".indexOn": [
+          "uploadedAt",
+          "category"
+        ],
+        "$rec": {
+          ".write": "auth != null && auth.token.email_verified === true && ((!data.exists() && newData.child('uploaderUid').val() === auth.uid && root.child('recrepo/users/' + auth.uid + '/username').exists()) || (data.exists() && (data.child('uploaderUid').val() === auth.uid || root.child('recrepo/admins/' + auth.uid).val() === true)))",
+          ".validate": "newData.hasChildren(['map', 'players', 'category', 'uploaderUid', 'uploaderName', 'uploadedAt', 'storagePath', 'durationSecs']) && (!data.exists() || newData.child('uploaderUid').val() === data.child('uploaderUid').val()) && (!data.exists() || newData.child('storagePath').val() === data.child('storagePath').val()) && newData.child('uploaderName').val() === root.child('recrepo/users/' + newData.child('uploaderUid').val() + '/username').val() && root.child('recrepo/categories/' + newData.child('category').val() + '/active').val() === true && (root.child('recrepo/categories/' + newData.child('category').val() + '/open').val() === true || root.child('recrepo/assignments/' + auth.token.email.toLowerCase().replace('.', ',') + '/' + newData.child('category').val()).val() === true || root.child('recrepo/admins/' + auth.uid).val() === true)",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "notes": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          }
+        }
+      },
+      "sigs": {
+        ".read": true,
+        "$sig": {
+          ".write": "auth != null && auth.token.email_verified === true && (!data.exists() || data.child('uid').val() === auth.uid || root.child('recrepo/admins/' + auth.uid).val() === true)"
+        }
+      }
+    }
+  }
+}

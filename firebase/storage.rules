@@ -1,0 +1,21 @@
+rules_version = '2';
+// Cloud Storage rules for the DoD recorded-game repository.
+// Files live at recrepo/<uid>/<recId>.mythrec. Anyone may download; only the signed-in,
+// email-verified owner may upload (max 40 MB, .mythrec only). Owner or an admin may delete.
+// Storage rules can't read the Realtime Database, so admins are listed here by email.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['REPLACE_WITH_YOUR_ADMIN_EMAIL@gmail.com'];
+    }
+    match /recrepo/{uid}/{file} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && file.matches('.*[.]mythrec')
+        && request.resource.size < 40 * 1024 * 1024;
+      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+    }
+  }
+}

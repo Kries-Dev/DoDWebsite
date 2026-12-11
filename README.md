@@ -51,6 +51,10 @@ jobs:
         env: { GH_TOKEN: "${{ secrets.SITE_DISPATCH_TOKEN }}" }   # fine-grained token, Contents: write on dod-site
 ```
 
+## Recorded games
+
+`/recs/` is the replay repository: upload, browse and download `.mythrec` files, with map, players, gods, length and winner read from the file in the browser. Backend is Firebase (Auth, Realtime Database, Storage). Setup, rules and the data model are in [`firebase/RECS-SETUP.md`](firebase/RECS-SETUP.md).
+
 ## Logo
 
 `brand-source/reaper-transparent.png` (from `Logos/DeitiesofDeath2.png`) → `node scripts/make-logo.mjs` writes the header/footer sizes, favicons and touch icon.

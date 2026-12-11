@@ -8,6 +8,7 @@ const nav = [
   { label: 'Games', href: '/games/' },
   { label: 'Build Orders', href: '/build-orders/' },
   { label: 'Draft', href: '/draft/' },
+  { label: 'Recs', href: '/recs/' },
   { label: 'MCL', href: '/competitions/mcl/' },
   { label: 'Events', href: '/events/' },
   { label: 'Coaching', href: '/coaching/' },
@@ -44,7 +45,7 @@ const isCurrent = (href: string) =>
   .bar { display: flex; align-items: center; gap: 24px; min-height: 76px; flex-wrap: wrap; padding-block: 12px; }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
   .brand-name { font-family: var(--font-display); font-weight: 600; font-size: 24px; }
-  .nav { display: flex; gap: 28px; align-items: center; }
+  .nav { display: flex; gap: clamp(18px, 1.7vw, 28px); align-items: center; }
   .nav a { text-decoration: none; font-weight: 500; font-size: 17px; padding-block: 8px; border-bottom: 2px solid transparent; }
   .nav a[aria-current='page'] { font-weight: 600; border-bottom-color: var(--red); }
   .nav a { display: inline-flex; align-items: center; gap: 4px; position: relative; }

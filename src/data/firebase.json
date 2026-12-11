@@ -1,0 +1,9 @@
+{
+  "_comment": "Firebase web config for the recorded-games page (Firebase console → Project settings → Your apps → Web app). These values are public by design; the security rules in /firebase protect the data. Leave apiKey empty to run the page without a backend (the rec inspector still works).",
+  "apiKey": "",
+  "authDomain": "",
+  "databaseURL": "",
+  "projectId": "",
+  "storageBucket": "",
+  "appId": ""
+}
