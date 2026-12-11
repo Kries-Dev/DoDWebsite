@@ -8,11 +8,12 @@ import {
 import { getDatabase, ref, onValue, get, update, push, remove, set, query, orderByChild, limitToLast } from 'firebase/database';
 import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import cfg from '../data/firebase.json';
+import MAPS from '../data/maps.json';
 import { parseMythrec, fmtDuration } from '../lib/mythrec.js';
 
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 const ROOT = 'recrepo';
-const configured = !!cfg.apiKey;
+const configured = !!(cfg.apiKey && cfg.databaseURL);
 
 // ── Firebase (once per page session) ────────────────────────────────────────
 let auth, db, storage;
@@ -36,6 +37,15 @@ const unsub = [];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const godSlug = (g) => String(g || '').toLowerCase().replace(/[^a-z]/g, '');
+// Map art comes from the DoD Draft map list (scripts/sync-maps.mjs). Match on letters+digits only,
+// so "tundra", "rm_tundra", "Blue Lagoon" and "blue_lagoon" all find their map.
+const mapNorm = (s) => String(s || '').toLowerCase().replace(/^rm_/, '').replace(/[^a-z0-9]/g, '');
+const MAP_INDEX = new Map(); for (const m of MAPS) { MAP_INDEX.set(mapNorm(m.id), m); MAP_INDEX.set(mapNorm(m.name), m); }
+const findMap = (key, name) => MAP_INDEX.get(mapNorm(key)) || MAP_INDEX.get(mapNorm(name)) || null;
+const mapImgHtml = (key, name, big = false) => {
+  const m = findMap(key, name);
+  return m?.image ? `<img class="rr-mapimg${big ? ' big' : ''}" src="${BASE}${m.image.replace(/^\//, '')}" alt="${esc(m.name)} map" width="${big ? 132 : 72}" height="${big ? 132 : 72}" loading="lazy" />` : '';
+};
 const godImg = (g) => `${BASE}gods/${godSlug(g)}/portrait.webp`;
 const emailKey = (e) => String(e || '').trim().toLowerCase().replaceAll('.', ',');
 const keyEmail = (k) => k.replaceAll(',', '.');
@@ -149,7 +159,7 @@ function renderBrowse() {
   renderFilters();
   const el = $('#rr-list'); const count = $('#rr-count'); if (!el) return;
   if (!configured) {
-    el.innerHTML = `<div class="rr-empty"><p class="h3">The repository isn’t connected yet</p><p class="muted">Add the Firebase config to <code>src/data/firebase.json</code>. Until then, you can still open a rec in the Upload tab to read its details.</p></div>`;
+    el.innerHTML = `<div class="rr-empty"><p class="h3">The repository isn’t connected yet</p><p class="muted">Fill in <code>databaseURL</code> in <code>src/data/firebase.json</code> (see <code>firebase/RECS-SETUP.md</code>). Until then, you can still open a rec in the Upload tab to read its details.</p></div>`;
     if (count) count.textContent = ''; return;
   }
   if (!S.recsLoaded) { el.innerHTML = `<div class="rr-empty muted">Loading recorded games…</div>`; return; }
@@ -162,10 +172,13 @@ function renderBrowse() {
   el.innerHTML = list.map((r) => {
     const cat = S.categories[r.category];
     return `<article class="rr-row" data-open="${esc(r.id)}" tabindex="0" aria-label="${esc(r.title || r.map)}">
-      <div class="rr-meta">
-        <span class="rr-map">${esc(r.map)}</span>
-        <span class="tiny">${esc(r.format)} · ${fmtDuration(r.durationSecs)}</span>
-        ${cat ? `<span class="chip${cat.open ? '' : ' rr-tourney'}">${cat.open ? '' : '<span class="dot"></span>'}${esc(cat.name)}</span>` : ''}
+      <div class="rr-meta-row">
+        ${mapImgHtml(r.mapKey, r.map)}
+        <div class="rr-meta">
+          <span class="rr-map">${esc(r.map)}</span>
+          <span class="tiny">${esc(r.format)} · ${fmtDuration(r.durationSecs)}</span>
+          ${cat ? `<span class="chip${cat.open ? '' : ' rr-tourney'}">${cat.open ? '' : '<span class="dot"></span>'}${esc(cat.name)}</span>` : ''}
+        </div>
       </div>
       <div class="rr-teams">${teamsHtml(r)}</div>
       <div class="rr-side">
@@ -184,8 +197,9 @@ function openRec(id) {
   const catOpts = canEdit ? usableCats().concat(S.categories[r.category] && !usableCats().some(([i]) => i === r.category) ? [[r.category, S.categories[r.category]]] : []) : [];
   const winOpts = teamsOf(r.players).map(([t, ps]) => `<option value="${t}"${Number(r.winnerTeam) === Number(t) ? ' selected' : ''}>${esc(ps.map((p) => p.name).join(' + '))}</option>`).join('');
   $('#rr-dialog-body').innerHTML = `
-    <p class="eyebrow">${cat ? esc(cat.name) : 'Recorded game'}</p>
-    <h2 class="h2">${esc(r.title || r.map)}</h2>
+    <div class="rr-title-row">${mapImgHtml(r.mapKey, r.map, true)}<div class="stack" style="--gap:14px">
+      <p class="eyebrow">${cat ? esc(cat.name) : 'Recorded game'}</p>
+      <h2 class="h2">${esc(r.title || r.map)}</h2></div></div>
     <dl class="facts rr-facts">
       <div class="fact"><dt>Map</dt><dd>${esc(r.map)}</dd></div>
       <div class="fact"><dt>Format</dt><dd>${esc(r.format)}</dd></div>
@@ -288,7 +302,7 @@ function renderUpload() {
     <div class="stack" style="--gap:20px">
       ${drop}
       <div class="card rr-preview">
-        <p class="eyebrow">Read from the file</p>
+        <div class="rr-title-row">${mapImgHtml(p.mapKey, p.map, true)}<p class="eyebrow">Read from the file</p></div>
         <dl class="facts rr-facts">
           <div class="fact"><dt>Map</dt><dd>${esc(p.map)}</dd></div>
           <div class="fact"><dt>Format</dt><dd>${esc(p.format)}</dd></div>
@@ -374,6 +388,7 @@ async function handleFile(file) {
   if (!/\.mythrec$/i.test(file.name)) { S.parseError = 'That isn’t a .mythrec file.'; S.parsed = null; renderUpload(); return; }
   try {
     S.parsed = await parseMythrec(await file.arrayBuffer()); S.file = file;
+    const known = findMap(S.parsed.mapKey, S.parsed.map); if (known) S.parsed.map = known.name;
     if (configured) {
       const sig = await sha1(S.parsed.signature); S.parsed.sigKey = sig;
       try { const s = await withTimeout(get(ref(db, `${ROOT}/sigs/${sig}/recId`)), 4000); if (s.exists() && S.recs.some((r) => r.id === s.val())) S.dupe = s.val(); } catch {}

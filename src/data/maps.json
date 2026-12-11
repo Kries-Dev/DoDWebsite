@@ -1,0 +1,217 @@
+[
+  {
+    "id": "alfheim",
+    "name": "Alfheim",
+    "image": "/maps/alfheim.webp"
+  },
+  {
+    "id": "anatolia",
+    "name": "Anatolia",
+    "image": "/maps/anatolia.webp"
+  },
+  {
+    "id": "arena",
+    "name": "Arena",
+    "image": "/maps/arena.webp"
+  },
+  {
+    "id": "aso_grasslands",
+    "name": "Aso Grasslands",
+    "image": "/maps/aso_grasslands.webp"
+  },
+  {
+    "id": "autumn_exchange",
+    "name": "Autumn Exchange",
+    "image": "/maps/autumn_exchange.webp"
+  },
+  {
+    "id": "aztlan_oasis",
+    "name": "Aztlan Oasis",
+    "image": "/maps/aztlan_oasis.webp"
+  },
+  {
+    "id": "blood_river_crossing",
+    "name": "Blood River Crossing",
+    "image": "/maps/blood_river_crossing.webp"
+  },
+  {
+    "id": "blue_lagoon",
+    "name": "Blue Lagoon",
+    "image": "/maps/blue_lagoon.webp"
+  },
+  {
+    "id": "cloud_forest",
+    "name": "Cloud Forest",
+    "image": "/maps/cloud_forest.webp"
+  },
+  {
+    "id": "divided_timberlands",
+    "name": "Divided Timberlands",
+    "image": "/maps/divided_timberlands.webp"
+  },
+  {
+    "id": "elysium",
+    "name": "Elysium",
+    "image": "/maps/elysium.webp"
+  },
+  {
+    "id": "erebus",
+    "name": "Erebus",
+    "image": "/maps/erebus.webp"
+  },
+  {
+    "id": "ghost_lake",
+    "name": "Ghost Lake",
+    "image": "/maps/ghost_lake.webp"
+  },
+  {
+    "id": "giza",
+    "name": "Giza",
+    "image": "/maps/giza.webp"
+  },
+  {
+    "id": "gold_rush",
+    "name": "Gold Rush",
+    "image": "/maps/gold_rush.webp"
+  },
+  {
+    "id": "haywire",
+    "name": "Haywire",
+    "image": "/maps/haywire.webp"
+  },
+  {
+    "id": "jotunheim",
+    "name": "Jotunheim",
+    "image": "/maps/jotunheim.webp"
+  },
+  {
+    "id": "kerlaugar",
+    "name": "Kerlaugar",
+    "image": "/maps/kerlaugar.webp"
+  },
+  {
+    "id": "kii",
+    "name": "Kii",
+    "image": "/maps/kii.webp"
+  },
+  {
+    "id": "marsh",
+    "name": "Marsh",
+    "image": "/maps/marsh.webp"
+  },
+  {
+    "id": "mediterranean",
+    "name": "Mediterranean",
+    "image": "/maps/mediterranean.webp"
+  },
+  {
+    "id": "megalopolis",
+    "name": "Megalopolis",
+    "image": "/maps/megalopolis.webp"
+  },
+  {
+    "id": "midgard",
+    "name": "Midgard",
+    "image": "/maps/midgard.webp"
+  },
+  {
+    "id": "mirage",
+    "name": "Mirage",
+    "image": "/maps/mirage.webp"
+  },
+  {
+    "id": "nile_shallows",
+    "name": "Nile Shallows",
+    "image": "/maps/nile_shallows.webp"
+  },
+  {
+    "id": "nomad",
+    "name": "Nomade",
+    "image": "/maps/nomad.webp"
+  },
+  {
+    "id": "oasis",
+    "name": "Oasis",
+    "image": "/maps/oasis.webp"
+  },
+  {
+    "id": "obsidian_ridge",
+    "name": "Obsidian Ridge",
+    "image": "/maps/obsidian_ridge.webp"
+  },
+  {
+    "id": "okuchichibu",
+    "name": "Okuchichibu",
+    "image": "/maps/okuchichibu.webp"
+  },
+  {
+    "id": "peach_blossom_land",
+    "name": "Peach Blossom Land",
+    "image": "/maps/peach_blossom_land.webp"
+  },
+  {
+    "id": "qinghai_lake",
+    "name": "Qinghai Lake",
+    "image": "/maps/qinghai_lake.webp"
+  },
+  {
+    "id": "savannah",
+    "name": "Savannah",
+    "image": "/maps/savannah.webp"
+  },
+  {
+    "id": "senjogahara",
+    "name": "Senjōgahara",
+    "image": "/maps/senjogahara.webp"
+  },
+  {
+    "id": "silk_road",
+    "name": "Silk Road",
+    "image": "/maps/silk_road.webp"
+  },
+  {
+    "id": "snake_dance",
+    "name": "Snake Dance",
+    "image": "/maps/snake_dance.webp"
+  },
+  {
+    "id": "steppe",
+    "name": "Steppe",
+    "image": "/maps/steppe.webp"
+  },
+  {
+    "id": "team_migration",
+    "name": "Team Migration",
+    "image": "/maps/team_migration.webp"
+  },
+  {
+    "id": "temple_of_the_jaguar_moon",
+    "name": "Temple of the Jaguar Moon",
+    "image": "/maps/temple_of_the_jaguar_moon.webp"
+  },
+  {
+    "id": "tundra",
+    "name": "Tundra",
+    "image": "/maps/tundra.webp"
+  },
+  {
+    "id": "valley_of_kings",
+    "name": "Valley of Kings",
+    "image": "/maps/valley_of_kings.webp"
+  },
+  {
+    "id": "valley_of_the_sun_serpent",
+    "name": "Valley of The Sun Serpent",
+    "image": "/maps/valley_of_the_sun_serpent.webp"
+  },
+  {
+    "id": "watering_hole",
+    "name": "Watering Hole",
+    "image": "/maps/watering_hole.webp"
+  },
+  {
+    "id": "yellow_river",
+    "name": "Yellow River",
+    "image": "/maps/yellow_river.webp"
+  }
+]

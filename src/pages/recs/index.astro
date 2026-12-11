@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+import '@fontsource/cinzel-decorative/700.css';
 ---
 <Base title="Recorded games" description="Watch and share Age of Mythology: Retold recorded games. Upload a .mythrec and the map, players, gods, length and winner are filled in for you.">
   <section class="rr" id="rr-root">
@@ -13,21 +15,51 @@ import Base from '../../layouts/Base.astro';
     </div>
 
     <div class="wrap" data-tabs>
-      <div class="tabs rr-tabs" role="tablist" aria-label="Recorded games">
-        <button class="tab" role="tab" id="tab-browse" aria-controls="panel-browse" aria-selected="true" data-hash="browse">Browse <span class="tab-tag on" id="rr-count"></span></button>
-        <button class="tab" role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" tabindex="-1" data-hash="upload">Upload</button>
-        <button class="tab" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-hash="admin" hidden>Admin</button>
+      <div class="tabs rr-game-tabs" role="tablist" aria-label="Game">
+        <button class="tab" role="tab" id="tab-aom" aria-controls="panel-aom" aria-selected="true" data-hash="aom">
+          Age of Mythology: Retold <span class="tab-tag on">Live</span>
+        </button>
+        <button class="tab" role="tab" id="tab-got" aria-controls="panel-got" aria-selected="false" tabindex="-1" data-hash="got">
+          Game of Thrones: War for Westeros <span class="tab-tag">Coming soon</span>
+        </button>
       </div>
+    </div>
 
-      <div id="panel-browse" role="tabpanel" aria-labelledby="tab-browse" tabindex="0">
-        <div class="rr-filters" id="rr-filters"></div>
-        <div class="rr-list" id="rr-list"></div>
+    <div id="panel-aom" role="tabpanel" aria-labelledby="tab-aom" tabindex="0">
+      <div class="wrap" data-tabs>
+        <div class="tabs rr-tabs" role="tablist" aria-label="Recorded games">
+          <button class="tab" role="tab" id="tab-browse" aria-controls="panel-browse" aria-selected="true" data-hash="browse">Browse <span class="tab-tag on" id="rr-count"></span></button>
+          <button class="tab" role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" tabindex="-1" data-hash="upload">Upload</button>
+          <button class="tab" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-hash="admin" hidden>Admin</button>
+        </div>
       </div>
-      <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" tabindex="0" hidden>
-        <div id="rr-upload"></div>
+      <div class="wrap">
+        <div id="panel-browse" role="tabpanel" aria-labelledby="tab-browse" tabindex="0">
+          <div class="rr-filters" id="rr-filters"></div>
+          <div class="rr-list" id="rr-list"></div>
+        </div>
+        <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" tabindex="0" hidden>
+          <div id="rr-upload"></div>
+        </div>
+        <div id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
+          <div id="rr-admin"></div>
+        </div>
       </div>
-      <div id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
-        <div id="rr-admin"></div>
+    </div>
+
+    <div id="panel-got" role="tabpanel" aria-labelledby="tab-got" tabindex="0" hidden>
+      <div class="wrap">
+        <div class="soon">
+          <img class="soon-art" src="/games/wfw-keyart-616.webp" alt="Game of Thrones: War for Westeros" width="616" height="353" loading="lazy" />
+          <div class="soon-body">
+            <p class="soon-title">Coming soon...</p>
+            <p class="lead">Recorded games for War for Westeros arrive with the game.</p>
+            <div class="btns">
+              <a class="btn primary" href="/games/war-for-westeros/">War for Westeros hub</a>
+              <a class="btn" href={site.discord} rel="noopener">Join our Discord</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -46,7 +78,19 @@ import Base from '../../layouts/Base.astro';
   .rr-account { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .rr-who { font-size: 15px; }
   .rr-admin-chip { border-color: var(--red); color: var(--red-text); padding: 2px 8px; margin-left: 6px; }
-  .rr-tabs { margin-bottom: 28px; }
+  .rr-game-tabs { margin-bottom: clamp(20px, 3vw, 32px); }
+  .rr-tabs { margin-bottom: 28px; border-bottom: 0; }
+  .rr-tabs .tab { min-height: 48px; font-size: clamp(17px, 1.7vw, 19px); }
+  .soon { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; border: 1px solid var(--line); background: var(--surface); }
+  .soon-art { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 616 / 353; }
+  .soon-body { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 4vw, 48px); }
+  .soon-title { font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 64px); line-height: 1; }
+  @media (max-width: 860px) { .soon { grid-template-columns: 1fr; } }
+  /* Map art */
+  .rr-mapimg { width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--line-strong); background: var(--surface-2); flex: none; }
+  .rr-mapimg.big { width: 132px; height: 132px; }
+  .rr-meta-row { display: flex; gap: 14px; align-items: center; }
+  .rr-title-row { display: flex; gap: 20px; align-items: center; }
   .rr-tabs .tab[hidden] { display: none; }
   .rr-tabs .tab-tag:empty { display: none; }
 
@@ -58,7 +102,7 @@ import Base from '../../layouts/Base.astro';
 
   /* List */
   .rr-list { border: 1px solid var(--line); background: var(--bg); }
-  .rr-row { display: grid; grid-template-columns: 200px 1fr auto; gap: 16px 28px; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background 0.15s; }
+  .rr-row { display: grid; grid-template-columns: 290px 1fr auto; gap: 16px 28px; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background 0.15s; }
   .rr-row:last-child { border-bottom: 0; }
   .rr-row:hover, .rr-row:focus-visible { background: var(--surface); }
   .rr-row:hover .rr-map { color: var(--red-text); }
