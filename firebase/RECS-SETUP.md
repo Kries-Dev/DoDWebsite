@@ -30,7 +30,8 @@ The draft only uses Firestore; the recs use separate products in the same projec
 - **Authentication:** Google (was already on) and Email/Password are enabled. Authorized domains include
   `thedodclan.com`, `www.thedodclan.com` and `kries-dev.github.io`.
 - **API key:** the website has its own key, "DoD website (recs)" (Google Cloud → APIs & Services → Credentials).
-  It is limited to `https://thedodclan.com/*`, `https://www.thedodclan.com/*`, `https://kries-dev.github.io/*` and
+  It is limited to `https://thedodclan.com/*`, `https://www.thedodclan.com/*`, `https://kries-dev.github.io/*`,
+  `https://boxwood-plating-368522.firebaseapp.com/*` (Google sign-in pop-up runs there; without it you get "The requested action is invalid") and
   `http://localhost:4321/*`, and to Identity Toolkit, Token Service, Cloud Storage for Firebase and Firebase Installations.
   The draft's "Browser key (auto created by Firebase)" is untouched: it also carries Gemini usage, and editing it in the
   console would drop that. If the site moves to another domain, add it to the website key, not the draft key.
