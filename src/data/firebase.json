@@ -1,6 +1,6 @@
 {
-  "_comment": "Firebase web config for the recorded-games page: the DoD Draft project (boxwood-plating-368522, Blaze). Public by design; the rules in /firebase protect the data. Realtime Database (europe-west1) holds recrepo/*, Storage bucket (US-EAST1) holds the .mythrec files.",
-  "apiKey": "AIzaSyCKMvfWSFgQybAZhjEYvTRdi4JPyaFrhLI",
+  "_comment": "Firebase web config for the recorded-games page: the DoD Draft project (boxwood-plating-368522, Blaze). apiKey is the website's own key 'DoD website (recs)', limited to thedodclan.com, www.thedodclan.com, kries-dev.github.io and localhost:4321 (the draft keeps its own key). Public by design; the rules in /firebase protect the data.",
+  "apiKey": "AIzaSyAllGczp0fpjs8kC1GuYgyRd5_7sZNBhY0",
   "authDomain": "boxwood-plating-368522.firebaseapp.com",
   "databaseURL": "https://boxwood-plating-368522-default-rtdb.europe-west1.firebasedatabase.app",
   "projectId": "boxwood-plating-368522",
