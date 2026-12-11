@@ -4,47 +4,7 @@
     "kind": "power"
   },
   {
-    "name": "chuangnu_ability_icon",
-    "kind": "power"
-  },
-  {
-    "name": "fence_wood_icon",
-    "kind": "unit"
-  },
-  {
-    "name": "fortified_town_center_icon",
-    "kind": "tech"
-  },
-  {
-    "name": "golden_pheasant_of_set_icon",
-    "kind": "unit"
-  },
-  {
-    "name": "guiding_flame_icon",
-    "kind": "tech"
-  },
-  {
-    "name": "harvest_of_souls_icon",
-    "kind": "power"
-  },
-  {
-    "name": "hymn_of_the_wildwood_icon",
-    "kind": "power"
-  },
-  {
-    "name": "medium_great_temple_soldiers_icon",
-    "kind": "tech"
-  },
-  {
     "name": "teixiptla_huitz_ability_icon",
     "kind": "power"
-  },
-  {
-    "name": "wooden_barricade_icon",
-    "kind": "unit"
-  },
-  {
-    "name": "wooden_shield_icon",
-    "kind": "unit"
   }
 ]
