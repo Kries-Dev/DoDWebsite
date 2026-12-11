@@ -36,6 +36,26 @@ The draft only uses Firestore; the recs use separate products in the same projec
   The draft's "Browser key (auto created by Firebase)" is untouched: it also carries Gemini usage, and editing it in the
   console would drop that. If the site moves to another domain, add it to the website key, not the draft key.
 
+## Game analysis (timeline, action map, APM)
+
+When a rec is uploaded, the uploader's browser reads the whole file (`src/lib/mythrec-analysis.js`):
+the starting map (terrain, water, heights, objects) and every player command with its time, what it was
+and where on the map. `src/lib/rec-analysis-view.js` turns that into a small JSON + a drawn map image,
+stored at `recrepo/analysis/{recId}` (~100–200 KB) and shown in the game details for everyone.
+Recs uploaded before this existed show an "Add analysis" button to the uploader and admins (pick the same file).
+
+### Icons
+
+The rec names the exact icon for every unit, building, tech and god power. `src/data/icon-catalog.json` lists
+all of them (1,479). Copy them from BuildOrders with:
+
+```bash
+node scripts/sync-icons.mjs ../BuildOrders   # → public/icons/*.webp, src/data/icons-missing.json
+```
+
+Icons still missing are listed in `src/data/icons-missing.json`; add the PNG with that name to
+BuildOrders/Icons and run it again. Without an icon the timeline shows a short text label.
+
 ## Map images
 
 `scripts/sync-maps.mjs` copies the map list and images from the DoD Draft (`src/data/maps.ts` there) into

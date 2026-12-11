@@ -10,6 +10,8 @@ import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL, deleteOb
 import cfg from '../data/firebase.json';
 import MAPS from '../data/maps.json';
 import { parseMythrec, fmtDuration } from '../lib/mythrec.js';
+import { analyseMythrec } from '../lib/mythrec-analysis.js';
+import { compactAnalysis, renderAnalysis } from '../lib/rec-analysis-view.js';
 
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 const ROOT = 'recrepo';
@@ -212,6 +214,7 @@ function openRec(id) {
         ${ps.map((p) => `<div class="rr-dplayer">${playerHtml(p, true)}<span class="tiny">${p.apm ? p.apm + ' APM' : ''}${p.resigned ? ` · resigned ${fmtDuration(p.resignTime || 0)}` : ''}</span></div>`).join('')}</div>`;
     }).join('<span class="rr-vs big">vs</span>')}</div>
     ${r.notes ? `<div class="prose rr-notes"><p>${esc(r.notes).replace(/\n/g, '<br>')}</p></div>` : ''}
+    <section class="ra" id="rr-analysis" data-id="${esc(r.id)}"><p class="tiny">Loading game analysis…</p></section>
     <p class="tiny">Uploaded ${fmtDate(r.uploadedAt)} by ${esc(r.uploaderName)}${r.winnerSource === 'manual' ? ' · winner set by uploader' : r.winnerSource === 'resign' ? ' · winner read from the rec' : ''}</p>
     <div class="btns">
       <button class="btn primary" data-dl="${esc(r.id)}">Download .mythrec</button>
@@ -228,6 +231,34 @@ function openRec(id) {
       </form></details>` : ''}`;
   if (!dlg.open) dlg.showModal();
   const u = new URL(location.href); u.searchParams.set('rec', id); history.replaceState(history.state, '', u);
+  loadAnalysis(r, canEdit);
+}
+const analysisCache = {};
+async function loadAnalysis(r, canEdit) {
+  const box = $('#rr-analysis'); if (!box || !configured) return;
+  try {
+    let a = analysisCache[r.id];
+    if (a === undefined) { const s = await withTimeout(get(ref(db, `${ROOT}/analysis/${r.id}`)), 10000); a = analysisCache[r.id] = s.val(); }
+    if ($('#rr-analysis')?.dataset.id !== r.id) return;
+    if (a?.json) { box.innerHTML = '<h3 class="h3">Game analysis</h3><div class="ra-body"></div>'; renderAnalysis(box.querySelector('.ra-body'), a); return; }
+    box.innerHTML = canEdit
+      ? `<div class="ra-missing"><p class="small">This rec was uploaded before game analysis existed. Pick the same .mythrec to add the timeline and action map.</p>
+         <label class="btn sm">Add analysis<input type="file" accept=".mythrec" hidden data-add-analysis="${esc(r.id)}" /></label><p class="rr-msg small"></p></div>`
+      : '';
+  } catch (e) { box.innerHTML = `<p class="tiny">Couldn’t load the analysis (${esc(authError(e))}).</p>`; }
+}
+async function addAnalysis(id, file, input) {
+  const r = S.recs.find((x) => x.id === id); const msg = input.closest('.ra-missing')?.querySelector('.rr-msg');
+  try {
+    if (msg) { msg.classList.add('ok'); msg.textContent = 'Reading the rec…'; }
+    const buf = await file.arrayBuffer();
+    const parsed = await parseMythrec(buf);
+    const sig = await sha1(parsed.signature);
+    if (r.signature && sig !== r.signature) throw new Error('That file is a different game than this rec.');
+    const compact = compactAnalysis(await analyseMythrec(buf), parsed.players);
+    await update(ref(db), { [`${ROOT}/analysis/${id}`]: { json: compact.json, map: compact.map || '' } });
+    analysisCache[id] = compact; loadAnalysis(r, true);
+  } catch (e) { if (msg) { msg.classList.remove('ok'); msg.textContent = authError(e); } }
 }
 let openedFromUrl = false;
 function openFromUrl() {
@@ -332,7 +363,12 @@ function renderUpload() {
       <div class="rr-progress" hidden><span></span></div>
       <p class="rr-msg small" aria-live="polite">${S.msg ? esc(S.msg.text) : ''}</p>
     </form>`}
-  </div>`;
+  </div>
+  <div class="card ra rr-up-analysis" id="rr-up-analysis"><p class="tiny">Building timeline and action map…</p></div>`;
+  readyPanelAfter();
+}
+function readyPanelAfter() {
+  const box = $('#rr-up-analysis'); if (box && S.analysis) renderAnalysis(box, S.analysis);
 }
 function readyPanel() {
   const cats = usableCats().filter(([id]) => isAssignedCat(id));
@@ -389,6 +425,12 @@ async function handleFile(file) {
   try {
     S.parsed = await parseMythrec(await file.arrayBuffer()); S.file = file;
     const known = findMap(S.parsed.mapKey, S.parsed.map); if (known) S.parsed.map = known.name;
+    S.analysis = null;
+    analyseMythrec(await file.arrayBuffer()).then((an) => {
+      if (S.file !== file) return;
+      S.analysis = compactAnalysis(an, S.parsed.players);
+      const box = $('#rr-up-analysis'); if (box) renderAnalysis(box, S.analysis);
+    }).catch((e) => { const box = $('#rr-up-analysis'); if (box) box.innerHTML = `<p class="tiny">Couldn’t build the analysis for this rec (${esc(e.message)}).</p>`; });
     if (configured) {
       const sig = await sha1(S.parsed.signature); S.parsed.sigKey = sig;
       try { const s = await withTimeout(get(ref(db, `${ROOT}/sigs/${sig}/recId`)), 4000); if (s.exists() && S.recs.some((r) => r.id === s.val())) S.dupe = s.val(); } catch {}
@@ -417,12 +459,13 @@ async function publish(form) {
       title: String(fd.get('title') || '').trim().slice(0, 120) || `${p.format} on ${p.map}`,
       notes: String(fd.get('notes') || '').trim().slice(0, 2000),
       map: p.map, mapKey: p.mapKey, format: p.format, durationSecs: Math.round(p.durationSecs), build: p.build || '',
-      players: p.players.map((x) => ({ name: x.name, god: x.god, godId: x.godId, team: x.team, color: x.color ?? 0, apm: x.apm || 0, resigned: !!x.resigned, resignTime: x.resignTime || 0 })),
+      players: p.players.map((x) => ({ slot: x.slot, name: x.name, god: x.god, godId: x.godId, team: x.team, color: x.color ?? 0, apm: x.apm || 0, resigned: !!x.resigned, resignTime: x.resignTime || 0 })),
       winnerTeam, winnerSource: winnerTeam == null ? 'unknown' : (winnerTeam === p.winnerTeam && p.winnerSource === 'resign' ? 'resign' : 'manual'),
       category, uploaderUid: S.user.uid, uploaderName: S.username, uploadedAt: Date.now(),
       fileName, size: S.file.size, storagePath: path, signature: p.sigKey || '',
     };
     const upd = { [`${ROOT}/recs/${id}`]: rec };
+    if (S.analysis?.json) upd[`${ROOT}/analysis/${id}`] = { json: S.analysis.json, map: S.analysis.map || '' };
     if (p.sigKey && !S.dupe) upd[`${ROOT}/sigs/${p.sigKey}`] = { recId: id, uid: S.user.uid };
     try { await update(ref(db), upd); }
     catch (e) { await deleteObject(sref(storage, path)).catch(() => {}); throw e; }
@@ -455,7 +498,7 @@ async function deleteRec(id) {
   const r = S.recs.find((x) => x.id === id); if (!r) return;
   if (!confirm(`Delete “${r.title || r.map}”? This removes the file too.`)) return;
   try {
-    const upd = { [`${ROOT}/recs/${id}`]: null };
+    const upd = { [`${ROOT}/recs/${id}`]: null, [`${ROOT}/analysis/${id}`]: null };
     if (r.signature) upd[`${ROOT}/sigs/${r.signature}`] = null;
     await update(ref(db), upd);
     await deleteObject(sref(storage, r.storagePath)).catch(() => {});
@@ -508,7 +551,10 @@ function bind(root) {
     if (f === 'q') { const pos = e.target.selectionStart; renderBrowse(); const i = $('[data-f="q"]'); i.focus(); i.setSelectionRange(pos, pos); }
     else renderBrowse();
   });
-  root.addEventListener('change', (e) => { if (e.target.id === 'rr-file') handleFile(e.target.files[0]); });
+  root.addEventListener('change', (e) => {
+    if (e.target.id === 'rr-file') handleFile(e.target.files[0]);
+    if (e.target.dataset?.addAnalysis && e.target.files[0]) addAnalysis(e.target.dataset.addAnalysis, e.target.files[0], e.target);
+  });
   root.addEventListener('dragover', (e) => { const d = e.target.closest?.('.rr-drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
   root.addEventListener('dragleave', (e) => { e.target.closest?.('.rr-drop')?.classList.remove('over'); });
   root.addEventListener('drop', (e) => { const d = e.target.closest?.('.rr-drop'); if (d) { e.preventDefault(); d.classList.remove('over'); handleFile(e.dataTransfer.files[0]); } });
