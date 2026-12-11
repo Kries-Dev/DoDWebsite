@@ -1,8 +1,8 @@
 {
-  "_comment": "Firebase web config for the recorded-games page: the DoD Draft project (boxwood-plating-368522, on Blaze). These values are public by design; the rules in /firebase protect the data. databaseURL stays empty until a Realtime Database is created in that project (see firebase/RECS-SETUP.md); while empty, the page runs without a backend and only the rec inspector works.",
+  "_comment": "Firebase web config for the recorded-games page: the DoD Draft project (boxwood-plating-368522, Blaze). Public by design; the rules in /firebase protect the data. Realtime Database (europe-west1) holds recrepo/*, Storage bucket (US-EAST1) holds the .mythrec files.",
   "apiKey": "AIzaSyCKMvfWSFgQybAZhjEYvTRdi4JPyaFrhLI",
   "authDomain": "boxwood-plating-368522.firebaseapp.com",
-  "databaseURL": "",
+  "databaseURL": "https://boxwood-plating-368522-default-rtdb.europe-west1.firebasedatabase.app",
   "projectId": "boxwood-plating-368522",
   "storageBucket": "boxwood-plating-368522.firebasestorage.app",
   "appId": "1:275978163951:web:3a8370b4ddd6f47c292d1a"

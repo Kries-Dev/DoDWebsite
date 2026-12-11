@@ -7,7 +7,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['REPLACE_WITH_YOUR_ADMIN_EMAIL@gmail.com'];
+        && request.auth.token.email.lower() in ['stoephoertje27@gmail.com'];
     }
     match /recrepo/{uid}/{file} {
       allow read: if true;

@@ -18,25 +18,22 @@ To let people store and download recs, connect Firebase once.
 The winner is only known when someone resigned. If nobody did (disconnect, game left open), the uploader picks it.
 God ids 1–23 are hard-coded in `GODS` — if a patch adds a god, add it there.
 
-## 1. Firebase project — DoD Draft (`boxwood-plating-368522`)
+## 1. Firebase project — DoD Draft (`boxwood-plating-368522`) — done 11 Dec 2026
 
-The page uses the same Firebase project as the DoD Draft, which is already on Blaze (Cloud Storage needs Blaze).
-Its web config is already in `src/data/firebase.json`, except for `databaseURL`.
+The project belongs to the Google account stoephoertje27@gmail.com (second account in Chrome, `/u/1/`).
+The draft only uses Firestore; the recs use separate products in the same project, so draft data and rules are untouched.
 
-The draft only uses **Firestore** (database `mythosdraft-prod`). The recs use a separate **Realtime Database** and
-**Storage** in the same project, so the draft's data and rules are never touched.
-
-1. **Realtime Database → Create database** (location: europe-west1, start in locked mode).
-   Copy its URL (e.g. `https://boxwood-plating-368522-default-rtdb.europe-west1.firebasedatabase.app`)
-   into `databaseURL` in `src/data/firebase.json`. Until that's filled in, the page runs without a backend.
-2. **Realtime Database → Rules:** paste the contents of `database.rules.json` and publish.
-3. **Storage → Get started** (default bucket `boxwood-plating-368522.firebasestorage.app`), then paste `storage.rules`.
-   **Replace `REPLACE_WITH_YOUR_ADMIN_EMAIL@gmail.com`** with your admin email(s).
-4. **Authentication → Sign-in method:** make sure **Google** and **Email/Password** are on. This doesn't affect the draft.
-   Under **Settings → Authorized domains**, add `thedodclan.com` and `kries-dev.github.io`.
-5. If the API key has HTTP-referrer restrictions (Google Cloud → APIs & Services → Credentials), add
-   `https://thedodclan.com/*` and `https://kries-dev.github.io/*`.
-6. Optional: set a budget alert in Google Cloud Billing. Recs are about 6 MB each.
+- **Realtime Database:** `https://boxwood-plating-368522-default-rtdb.europe-west1.firebasedatabase.app` (Belgium).
+  Rules from `database.rules.json` are published.
+- **Storage:** default bucket `boxwood-plating-368522.firebasestorage.app` in US-EAST1 (the no-cost location).
+  Rules from `storage.rules` are published, with stoephoertje27@gmail.com as admin.
+- **Authentication:** Google (was already on) and Email/Password are enabled. Authorized domains include
+  `thedodclan.com`, `www.thedodclan.com` and `kries-dev.github.io`.
+- **API key** (Google Cloud → APIs & Services → Credentials → "Browser key (auto created by Firebase)"):
+  under Website restrictions, the site domains must be listed:
+  `https://thedodclan.com/*`, `https://www.thedodclan.com/*`, `https://kries-dev.github.io/*`.
+  The old entry `http://localhost:*/*` is no longer accepted by Google and blocks saving; replace it with
+  `http://localhost:5173/*`, `http://localhost:8080/*` and `http://localhost:4321/*`.
 
 ## Map images
 
