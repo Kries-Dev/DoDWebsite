@@ -36,6 +36,17 @@ The draft only uses Firestore; the recs use separate products in the same projec
   The draft's "Browser key (auto created by Firebase)" is untouched: it also carries Gemini usage, and editing it in the
   console would drop that. If the site moves to another domain, add it to the website key, not the draft key.
 
+## Hidden recs
+
+Ticking "Hidden" when uploading (or later in Edit) keeps a rec visible only to admins and its uploader.
+- Database: hidden recs live at `recrepo/hidden/{id}` and their analysis at `recrepo/analysisHidden/{id}`.
+  Admins can read all of them; anyone else only their own (the page asks for `orderBy uploaderUid = me`).
+- File: stays at the same Storage path but gets custom metadata `hidden = true`; the storage rules then only
+  let the uploader or an admin download it.
+- Hiding/unhiding moves the entry and analysis between the two sections in one write and relabels the file.
+- Hidden recs are left out of the duplicate warning.
+- A download link someone already fetched while the rec was public keeps working; hiding stops new ones.
+
 ## Game analysis (timeline, action map, APM)
 
 When a rec is uploaded, the uploader's browser reads the whole file (`src/lib/mythrec-analysis.js`):

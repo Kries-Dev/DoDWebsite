@@ -1,7 +1,8 @@
 rules_version = '2';
 // Cloud Storage rules for the DoD recorded-game repository.
-// Files live at recrepo/<uid>/<recId>.mythrec. Anyone may download; only the signed-in,
-// email-verified owner may upload (max 40 MB, .mythrec only). Owner or an admin may delete.
+// Files live at recrepo/<uid>/<recId>.mythrec. Public recs can be downloaded by anyone; a file with
+// custom metadata hidden = 'true' only by its uploader and admins. Only the signed-in, email-verified
+// owner may upload (max 40 MB, .mythrec only). Owner or an admin may relabel (hide/unhide) or delete.
 // Storage rules can't read the Realtime Database, so admins are listed here by email.
 service firebase.storage {
   match /b/{bucket}/o {
@@ -9,13 +10,20 @@ service firebase.storage {
       return request.auth != null && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in ['stoephoertje27@gmail.com'];
     }
+    function isHidden() {
+      return resource.metadata != null && resource.metadata.get('hidden', 'false') == 'true';
+    }
+    function isOwnerOrAdmin(uid) {
+      return request.auth != null && (request.auth.uid == uid || isAdmin());
+    }
     match /recrepo/{uid}/{file} {
-      allow read: if true;
+      allow get: if !isHidden() || isOwnerOrAdmin(uid);
       allow create: if request.auth != null && request.auth.uid == uid
         && request.auth.token.email_verified == true
         && file.matches('.*[.]mythrec')
         && request.resource.size < 40 * 1024 * 1024;
-      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow update: if isOwnerOrAdmin(uid) && request.resource.size == resource.size;
+      allow delete: if isOwnerOrAdmin(uid);
     }
   }
 }

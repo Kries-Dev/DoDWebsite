@@ -5,8 +5,8 @@ import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut,
 } from 'firebase/auth';
-import { getDatabase, ref, onValue, get, update, push, remove, set, query, orderByChild, limitToLast } from 'firebase/database';
-import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { getDatabase, ref, onValue, get, update, push, remove, set, query, orderByChild, limitToLast, equalTo } from 'firebase/database';
+import { getStorage, ref as sref, uploadBytesResumable, getDownloadURL, deleteObject, updateMetadata } from 'firebase/storage';
 import cfg from '../data/firebase.json';
 import MAPS from '../data/maps.json';
 import { parseMythrec, fmtDuration } from '../lib/mythrec.js';
@@ -27,10 +27,10 @@ if (configured) {
 // ── State ───────────────────────────────────────────────────────────────────
 const S = {
   user: null, username: null, isAdmin: false, authReady: !configured,
-  categories: {}, assigned: {}, recs: [], recsLoaded: !configured,
+  categories: {}, assigned: {}, recs: [], publicRecs: [], hiddenRecs: [], recsLoaded: !configured,
   assignmentsAll: {},
   parsed: null, file: null, uploading: false, dupe: null,
-  filters: { q: '', cat: '', god: '', map: '', format: '' },
+  filters: { q: '', cat: '', god: '', map: '', format: '', vis: '' },
   authMode: 'signin', msg: null,
 };
 const unsub = [];
@@ -78,25 +78,43 @@ function authError(e) {
   return e?.message || String(e);
 }
 
+// Public recs live at recrepo/recs, hidden ones (admins + uploader only) at recrepo/hidden.
+const recNode = (r) => (r.hidden ? 'hidden' : 'recs');
+const anaNode = (r) => (r.hidden ? 'analysisHidden' : 'analysis');
+function mergeRecs() {
+  S.recs = [...S.publicRecs, ...S.hiddenRecs].sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+}
+
 // ── Data subscriptions ──────────────────────────────────────────────────────
 function subscribePublic() {
   if (!configured) return;
   unsub.push(onValue(ref(db, `${ROOT}/categories`), (s) => { S.categories = s.val() || {}; renderAll(); }));
   unsub.push(onValue(query(ref(db, `${ROOT}/recs`), orderByChild('uploadedAt'), limitToLast(1000)), (s) => {
     const list = []; s.forEach((c) => { list.push({ id: c.key, ...c.val() }); });
-    S.recs = list.reverse(); S.recsLoaded = true; renderBrowse(); openFromUrl();
+    S.publicRecs = list; mergeRecs(); S.recsLoaded = true; renderBrowse(); openFromUrl();
   }));
 }
 let userUnsubs = [];
 function subscribeUser(u) {
   userUnsubs.forEach((f) => f()); userUnsubs = [];
   S.username = null; S.isAdmin = false; S.assigned = {}; S.assignmentsAll = {};
+  S.hiddenRecs = []; mergeRecs();
   if (!u) { S.authReady = true; renderAll(); return; }
+  let hiddenUnsub = null;
+  const watchHidden = (admin) => {
+    if (hiddenUnsub) hiddenUnsub();
+    const q = admin ? ref(db, `${ROOT}/hidden`) : query(ref(db, `${ROOT}/hidden`), orderByChild('uploaderUid'), equalTo(u.uid));
+    hiddenUnsub = onValue(q, (s) => {
+      const list = []; s.forEach((c) => { list.push({ id: c.key, ...c.val(), hidden: true }); });
+      S.hiddenRecs = list; mergeRecs(); renderBrowse(); openFromUrl();
+    }, () => { S.hiddenRecs = []; mergeRecs(); renderBrowse(); });
+  };
+  userUnsubs.push(() => hiddenUnsub && hiddenUnsub());
   let pending = 2;
   const done = () => { if (--pending <= 0) { S.authReady = true; } renderAll(); };
   userUnsubs.push(onValue(ref(db, `${ROOT}/users/${u.uid}/username`), (s) => { S.username = s.val(); done(); }, done));
   userUnsubs.push(onValue(ref(db, `${ROOT}/admins/${u.uid}`), (s) => {
-    S.isAdmin = s.val() === true; done();
+    S.isAdmin = s.val() === true; done(); watchHidden(S.isAdmin);
     if (S.isAdmin) userUnsubs.push(onValue(ref(db, `${ROOT}/assignments`), (a) => { S.assignmentsAll = a.val() || {}; renderAdmin(); }));
   }, done));
   if (u.emailVerified && u.email) {
@@ -130,11 +148,14 @@ function renderFilters() {
     <label class="field"><span>Category</span><select data-f="cat"><option value="">All categories</option>${cats.map(([id, c]) => opt(id, f.cat, c.name)).join('')}</select></label>
     <label class="field"><span>God</span><select data-f="god"><option value="">All gods</option>${o.gods.map((g) => opt(g, f.god)).join('')}</select></label>
     <label class="field"><span>Map</span><select data-f="map"><option value="">All maps</option>${o.maps.map((m) => opt(m, f.map)).join('')}</select></label>
-    <label class="field"><span>Format</span><select data-f="format"><option value="">All</option>${o.formats.map((m) => opt(m, f.format)).join('')}</select></label>`;
+    <label class="field"><span>Format</span><select data-f="format"><option value="">All</option>${o.formats.map((m) => opt(m, f.format)).join('')}</select></label>
+    ${S.hiddenRecs.length ? `<label class="field"><span>Visibility</span><select data-f="vis"><option value="">All</option>${opt('public', f.vis, 'Public only')}${opt('hidden', f.vis, 'Hidden only')}</select></label>` : ''}`;
 }
 function matches(r) {
   const f = S.filters;
   if (f.cat && r.category !== f.cat) return false;
+  if (f.vis === 'hidden' && !r.hidden) return false;
+  if (f.vis === 'public' && r.hidden) return false;
   if (f.map && r.map !== f.map) return false;
   if (f.format && r.format !== f.format) return false;
   if (f.god && !(r.players || []).some((p) => p.god === f.god)) return false;
@@ -173,13 +194,14 @@ function renderBrowse() {
   }
   el.innerHTML = list.map((r) => {
     const cat = S.categories[r.category];
-    return `<article class="rr-row" data-open="${esc(r.id)}" tabindex="0" aria-label="${esc(r.title || r.map)}">
+    return `<article class="rr-row${r.hidden ? ' is-hidden' : ''}" data-open="${esc(r.id)}" tabindex="0" aria-label="${esc(r.title || r.map)}">
       <div class="rr-meta-row">
         ${mapImgHtml(r.mapKey, r.map)}
         <div class="rr-meta">
           <span class="rr-map">${esc(r.map)}</span>
           <span class="tiny">${esc(r.format)} · ${fmtDuration(r.durationSecs)}</span>
           ${cat ? `<span class="chip${cat.open ? '' : ' rr-tourney'}">${cat.open ? '' : '<span class="dot"></span>'}${esc(cat.name)}</span>` : ''}
+          ${r.hidden ? '<span class="chip rr-hidden-chip" title="Only admins and the uploader can see this rec">Hidden</span>' : ''}
         </div>
       </div>
       <div class="rr-teams">${teamsHtml(r)}</div>
@@ -200,7 +222,7 @@ function openRec(id) {
   const winOpts = teamsOf(r.players).map(([t, ps]) => `<option value="${t}"${Number(r.winnerTeam) === Number(t) ? ' selected' : ''}>${esc(ps.map((p) => p.name).join(' + '))}</option>`).join('');
   $('#rr-dialog-body').innerHTML = `
     <div class="rr-title-row">${mapImgHtml(r.mapKey, r.map, true)}<div class="stack" style="--gap:14px">
-      <p class="eyebrow">${cat ? esc(cat.name) : 'Recorded game'}</p>
+      <p class="eyebrow">${cat ? esc(cat.name) : 'Recorded game'}${r.hidden ? ' · <span class="rr-hidden-txt">Hidden</span>' : ''}</p>
       <h2 class="h2">${esc(r.title || r.map)}</h2></div></div>
     <dl class="facts rr-facts">
       <div class="fact"><dt>Map</dt><dd>${esc(r.map)}</dd></div>
@@ -226,6 +248,7 @@ function openRec(id) {
         <label class="field">Category<select name="category">${catOpts.map(([id, c]) => `<option value="${esc(id)}"${id === r.category ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
         <label class="field">Winner<select name="winner"><option value="">Unknown</option>${winOpts}</select></label>
         <label class="field">Notes<textarea name="notes" rows="3" maxlength="2000">${esc(r.notes || '')}</textarea></label>
+        <label class="check"><input type="checkbox" name="hidden"${r.hidden ? ' checked' : ''} /> Hidden — only admins and the uploader can see this rec</label>
         <div class="btns"><button class="btn primary sm" type="submit">Save changes</button><button class="btn sm rr-danger" type="button" data-act="delete" data-id="${esc(r.id)}">Delete rec</button></div>
         <p class="rr-msg small" aria-live="polite"></p>
       </form></details>` : ''}`;
@@ -238,7 +261,7 @@ async function loadAnalysis(r, canEdit) {
   const box = $('#rr-analysis'); if (!box || !configured) return;
   try {
     let a = analysisCache[r.id];
-    if (a === undefined) { const s = await withTimeout(get(ref(db, `${ROOT}/analysis/${r.id}`)), 10000); a = analysisCache[r.id] = s.val(); }
+    if (a === undefined) { const s = await withTimeout(get(ref(db, `${ROOT}/${anaNode(r)}/${r.id}`)), 10000); a = analysisCache[r.id] = s.val(); }
     if ($('#rr-analysis')?.dataset.id !== r.id) return;
     if (a?.json) { box.innerHTML = '<h3 class="h3">Game analysis</h3><div class="ra-body"></div>'; renderAnalysis(box.querySelector('.ra-body'), a); return; }
     box.innerHTML = canEdit
@@ -256,7 +279,7 @@ async function addAnalysis(id, file, input) {
     const sig = await sha1(parsed.signature);
     if (r.signature && sig !== r.signature) throw new Error('That file is a different game than this rec.');
     const compact = compactAnalysis(await analyseMythrec(buf), parsed.players);
-    await update(ref(db), { [`${ROOT}/analysis/${id}`]: { json: compact.json, map: compact.map || '' } });
+    await update(ref(db), { [`${ROOT}/${anaNode(r)}/${id}`]: { json: compact.json, map: compact.map || '' } });
     analysisCache[id] = compact; loadAnalysis(r, true);
   } catch (e) { if (msg) { msg.classList.remove('ok'); msg.textContent = authError(e); } }
 }
@@ -359,6 +382,7 @@ function renderUpload() {
       <label class="field">Winner<select name="winner"><option value="">Unknown</option>${winOpts}</select>
         <span class="tiny">${p.winnerSource === 'resign' ? 'Detected from the resign in the rec. Change it if that’s wrong.' : 'Couldn’t tell from the rec (nobody resigned). Pick one if you know.'}</span></label>
       <label class="field">Notes <span class="tiny">(optional)</span><textarea name="notes" rows="3" maxlength="2000" placeholder="Round, match, casting link…"></textarea></label>
+      <label class="check"><input type="checkbox" name="hidden" /> Hidden — only admins and you can see this rec</label>
       <button class="btn primary" type="submit"${cats.length && !S.uploading ? '' : ' disabled'}>${S.uploading ? 'Uploading…' : 'Upload rec'}</button>
       <div class="rr-progress" hidden><span></span></div>
       <p class="rr-msg small" aria-live="polite">${S.msg ? esc(S.msg.text) : ''}</p>
@@ -442,17 +466,18 @@ async function handleFile(file) {
 async function publish(form) {
   const p = S.parsed; if (!p || S.uploading) return;
   const fd = new FormData(form);
-  const category = fd.get('category'); const winner = fd.get('winner');
+  const category = fd.get('category'); const winner = fd.get('winner'); const hidden = fd.get('hidden') === 'on';
   const winnerTeam = winner === '' ? null : Number(winner);
   S.uploading = true; S.msg = null; renderUpload();
   const bar = $('.rr-progress'); const msg = $('.rr-publish .rr-msg');
-  const recRef = push(ref(db, `${ROOT}/recs`)); const id = recRef.key;
+  const recRef = push(ref(db, `${ROOT}/${hidden ? 'hidden' : 'recs'}`)); const id = recRef.key;
   const path = `${ROOT}/${S.user.uid}/${id}.mythrec`;
   const fileName = S.file.name.replace(/["\\]/g, '');
   try {
     bar.hidden = false;
     const task = uploadBytesResumable(sref(storage, path), S.file, {
       contentType: 'application/octet-stream', contentDisposition: `attachment; filename="${fileName}"`,
+      customMetadata: { hidden: hidden ? 'true' : 'false' },
     });
     await new Promise((res, rej) => task.on('state_changed', (s) => { bar.firstElementChild.style.width = (100 * s.bytesTransferred / s.totalBytes).toFixed(1) + '%'; }, rej, res));
     const rec = {
@@ -464,9 +489,9 @@ async function publish(form) {
       category, uploaderUid: S.user.uid, uploaderName: S.username, uploadedAt: Date.now(),
       fileName, size: S.file.size, storagePath: path, signature: p.sigKey || '',
     };
-    const upd = { [`${ROOT}/recs/${id}`]: rec };
-    if (S.analysis?.json) upd[`${ROOT}/analysis/${id}`] = { json: S.analysis.json, map: S.analysis.map || '' };
-    if (p.sigKey && !S.dupe) upd[`${ROOT}/sigs/${p.sigKey}`] = { recId: id, uid: S.user.uid };
+    const upd = { [`${ROOT}/${hidden ? 'hidden' : 'recs'}/${id}`]: rec };
+    if (S.analysis?.json) upd[`${ROOT}/${hidden ? 'analysisHidden' : 'analysis'}/${id}`] = { json: S.analysis.json, map: S.analysis.map || '' };
+    if (p.sigKey && !S.dupe && !hidden) upd[`${ROOT}/sigs/${p.sigKey}`] = { recId: id, uid: S.user.uid };
     try { await update(ref(db), upd); }
     catch (e) { await deleteObject(sref(storage, path)).catch(() => {}); throw e; }
     S.parsed = null; S.file = null; S.uploading = false; S.msg = null;
@@ -483,12 +508,31 @@ async function saveEdit(form) {
   const id = form.dataset.id; const r = S.recs.find((x) => x.id === id); if (!r) return;
   const fd = new FormData(form); const msg = form.querySelector('.rr-msg');
   const w = fd.get('winner'); const winnerTeam = w === '' ? null : Number(w);
+  const hidden = fd.get('hidden') === 'on';
+  const changes = {
+    title: String(fd.get('title') || '').trim().slice(0, 120), notes: String(fd.get('notes') || '').trim().slice(0, 2000),
+    category: fd.get('category'), winnerTeam,
+    winnerSource: winnerTeam === r.winnerTeam ? (r.winnerSource || 'manual') : (winnerTeam == null ? 'unknown' : 'manual'),
+  };
   try {
-    await update(ref(db, `${ROOT}/recs/${id}`), {
-      title: String(fd.get('title') || '').trim().slice(0, 120), notes: String(fd.get('notes') || '').trim().slice(0, 2000),
-      category: fd.get('category'), winnerTeam,
-      winnerSource: winnerTeam === r.winnerTeam ? (r.winnerSource || 'manual') : (winnerTeam == null ? 'unknown' : 'manual'),
-    });
+    if (hidden === !!r.hidden) {
+      await update(ref(db, `${ROOT}/${recNode(r)}/${id}`), changes);
+    } else {
+      // Move between public and hidden: entry, analysis and duplicate marker in one write; label the file.
+      const { id: _id, hidden: _h, ...stored } = r;
+      const to = { ...r, hidden };
+      const ana = (await get(ref(db, `${ROOT}/${anaNode(r)}/${id}`))).val();
+      const upd = {
+        [`${ROOT}/${recNode(to)}/${id}`]: { ...stored, ...changes },
+        [`${ROOT}/${recNode(r)}/${id}`]: null,
+      };
+      if (ana) { upd[`${ROOT}/${anaNode(to)}/${id}`] = ana; upd[`${ROOT}/${anaNode(r)}/${id}`] = null; }
+      if (r.signature) upd[`${ROOT}/sigs/${r.signature}`] = hidden ? null : { recId: id, uid: r.uploaderUid };
+      if (hidden) await updateMetadata(sref(storage, r.storagePath), { customMetadata: { hidden: 'true' } });
+      await update(ref(db), upd);
+      if (!hidden) await updateMetadata(sref(storage, r.storagePath), { customMetadata: { hidden: 'false' } }).catch(() => {});
+      delete analysisCache[id];
+    }
     msg.textContent = 'Saved.'; msg.classList.add('ok');
     setTimeout(() => openRec(id), 400);
   } catch (e) { msg.textContent = authError(e); }
@@ -498,8 +542,8 @@ async function deleteRec(id) {
   const r = S.recs.find((x) => x.id === id); if (!r) return;
   if (!confirm(`Delete “${r.title || r.map}”? This removes the file too.`)) return;
   try {
-    const upd = { [`${ROOT}/recs/${id}`]: null, [`${ROOT}/analysis/${id}`]: null };
-    if (r.signature) upd[`${ROOT}/sigs/${r.signature}`] = null;
+    const upd = { [`${ROOT}/${recNode(r)}/${id}`]: null, [`${ROOT}/${anaNode(r)}/${id}`]: null };
+    if (r.signature && !r.hidden) upd[`${ROOT}/sigs/${r.signature}`] = null;
     await update(ref(db), upd);
     await deleteObject(sref(storage, r.storagePath)).catch(() => {});
     $('#rr-dialog')?.close();
