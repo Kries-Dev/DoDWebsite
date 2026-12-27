@@ -6,13 +6,12 @@ import merch from '../data/merch.json';
 type Item = (typeof merch.items)[number];
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const SWATCH: Record<string, string> = { Black: '#111', Navy: '#1f2a44', Purple: '#5b2d8c', 'Dark Chocolate': '#3b2a22', Forest: '#22412f', Maroon: '#5c1a24', 'True Royal': '#1f4fa0', White: '#f2f2f2' };
-const groups = [
-  { id: 'apparel', title: 'Apparel', note: 'Printed and shipped by Fourthwall.' },
-  { id: 'home', title: 'Home & desk', note: 'Printed and shipped by Fourthwall.' },
-  { id: 'craft', title: 'Handcrafted by BabaYaga', note: 'Made to order and shipped directly by the maker. Prices exclude shipping, which costs €15–28 depending on where you live.' },
-].map((g) => ({ ...g, items: merch.items.filter((i) => i.cat === g.id) as Item[] }));
+const CATS: Record<string, string> = { apparel: 'Apparel', home: 'Home & desk', craft: 'Handcrafted' };
+const CRAFT_NOTE = 'Made to order by BabaYaga and shipped directly by the maker. Price excludes shipping (€15–28 depending on where you live).';
+const items = merch.items.filter((i) => i.cat !== 'custom') as Item[];
 const custom = merch.items.find((i) => i.cat === 'custom') as Item | undefined;
-const count = merch.items.filter((i) => i.cat !== 'custom').length;
+const counts = Object.fromEntries(Object.keys(CATS).map((c) => [c, items.filter((i) => i.cat === c).length]));
+const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'craft' ? CRAFT_NOTE : 'Printed and shipped by Fourthwall.', swatches: i.colors.map((c) => SWATCH[c] ?? '#777') }));
 ---
 <Base title="Merch" description="Official Deities of Death merch: shirts, hoodies, mugs, mousepads and handcrafted figurines. Prices in USD, checkout on Fourthwall.">
   <section class="page-hero">
@@ -20,48 +19,50 @@ const count = merch.items.filter((i) => i.cat !== 'custom').length;
       <span class="eyebrow">Official DoD gear</span>
       <h1 class="display-l">Merch</h1>
       <p class="lead">Wear the reaper. Shirts, hoodies, desk gear and handmade figurines from the clan, made with BlueHorizon. Pick what you like here and check out on Fourthwall.</p>
-      <nav class="mx-jump" aria-label="Categories">
-        {groups.map((g) => <a class="chip" href={`#${g.id}`}>{g.title} <span class="muted">{g.items.length}</span></a>)}
-        {custom && <a class="chip" href="#custom">Your own shirt</a>}
-      </nav>
     </div>
   </section>
 
-  {groups.map((g) => (
-    <section class="section mx-group" id={g.id}>
-      <div class="wrap stack" style="--gap:24px">
-        <div class="head-row">
-          <h2 class="h2">{g.title}</h2>
-          <span class="muted small">{g.note}</span>
+  <section class="section mx">
+    <div class="wrap stack" style="--gap:24px">
+      <div class="mx-bar">
+        <div class="mx-filters" role="group" aria-label="Category">
+          <button class="mx-f" aria-pressed="true" data-cat="all">All <span>{items.length}</span></button>
+          {Object.entries(CATS).map(([id, label]) => <button class="mx-f" aria-pressed="false" data-cat={id}>{label} <span>{counts[id]}</span></button>)}
         </div>
-        <div class="mx-grid">
-          {g.items.map((p) => (
-            <a class="mx-card" href={p.url} rel="noopener" target="_blank">
-              <span class="mx-img">
-                <img src={p.img} alt={p.name} width="600" height="600" loading="lazy" />
-                {p.imgs[1] && p.imgs[1] !== p.img && <img class="mx-alt" src={p.imgs[1]} alt="" width="600" height="600" loading="lazy" />}
-              </span>
-              <span class="mx-body">
-                <span class="mx-name">{p.name}</span>
-                <span class="mx-text muted">{p.text}</span>
-                {p.specs.length > 0 && <span class="mx-specs">{p.specs.map((s) => <span>{s}</span>)}</span>}
-                {(p.colors.length > 1 || p.sizes.length > 1) && (
-                  <span class="mx-opts">
-                    {p.colors.length > 1 && <span class="mx-swatches" aria-label={`Colours: ${p.colors.join(', ')}`}>{p.colors.map((c) => <i style={`background:${SWATCH[c] ?? '#777'}`} title={c} />)}</span>}
-                    {p.sizes.length > 1 && <span class="tiny">{p.sizes[0]}–{p.sizes[p.sizes.length - 1]}</span>}
-                  </span>
-                )}
-                <span class="mx-foot">
-                  <span class="mx-price">{p.from && <small>From </small>}{p.was && <s>{usd(p.was)}</s>}{usd(p.price)}</span>
-                  <span class="btn primary sm">Buy</span>
-                </span>
-              </span>
-            </a>
-          ))}
-        </div>
+        <label class="mx-sort">Sort
+          <select id="mx-sort">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </label>
       </div>
-    </section>
-  ))}
+
+      <div class="mx-grid" id="mx-grid">
+        {data.map((p, i) => (
+          <a class="mx-card" href={p.url} rel="noopener" target="_blank" data-i={i} data-cat={p.cat} data-price={p.price}>
+            <span class="mx-img">
+              <img src={p.img} alt={p.name} width="600" height="600" loading="lazy" />
+              {p.imgs[1] && p.imgs[1] !== p.img && <img class="mx-alt" src={p.imgs[1]} alt="" width="600" height="600" loading="lazy" />}
+              {p.was && <span class="mx-sale">Sale</span>}
+              <span class="mx-quick">Quick view</span>
+            </span>
+            <span class="mx-body">
+              <span class="tiny">{p.catLabel}</span>
+              <span class="mx-name">{p.name}</span>
+              {(p.colors.length > 1 || p.sizes.length > 1) && (
+                <span class="mx-opts">
+                  {p.colors.length > 1 && <span class="mx-swatches" aria-label={`Colours: ${p.colors.join(', ')}`}>{p.swatches.map((c, k) => <i style={`background:${c}`} title={p.colors[k]} />)}</span>}
+                  {p.sizes.length > 1 && <span class="tiny">{p.sizes[0]}–{p.sizes[p.sizes.length - 1]}</span>}
+                </span>
+              )}
+              <span class="mx-price">{p.from && <small>From </small>}{p.was && <s>{usd(p.was)}</s>}{usd(p.price)}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 
   {custom && (
     <section class="section" id="custom">
@@ -88,42 +89,208 @@ const count = merch.items.filter((i) => i.cat !== 'custom').length;
       <div class="card mx-checkout">
         <div class="stack" style="--gap:8px">
           <span class="card-title">Checkout on Fourthwall</span>
-          <p class="muted">All {count} products are sold through our Fourthwall shop. Prices here are in US dollars; Fourthwall also lets you pay in other currencies, including euros. Pay with card or PayPal.</p>
+          <p class="muted">All {items.length} products are sold through our Fourthwall shop. Prices here are in US dollars; Fourthwall also lets you pay in other currencies, including euros. Pay with card or PayPal.</p>
         </div>
         <a class="btn primary" href={merch.shop} rel="noopener" target="_blank">Go to the shop</a>
       </div>
     </div>
   </section>
+
+  <dialog class="mx-dialog" id="mx-dialog" aria-label="Product">
+    <button class="mx-close" type="button" aria-label="Close">×</button>
+    <div class="mx-dlg">
+      <div class="mx-gallery">
+        <div class="mx-main"><img id="mx-main" alt="" /></div>
+        <div class="mx-thumbs" id="mx-thumbs"></div>
+      </div>
+      <div class="stack mx-info" style="--gap:14px">
+        <span class="tiny" id="mx-cat"></span>
+        <h2 class="h3" id="mx-name"></h2>
+        <span class="mx-price" id="mx-price"></span>
+        <p class="muted" id="mx-text"></p>
+        <ul class="mx-spec" id="mx-specs"></ul>
+        <div class="mx-pick" id="mx-colors"></div>
+        <div class="mx-pick" id="mx-sizes"></div>
+        <p class="tiny" id="mx-note"></p>
+        <a class="btn primary" id="mx-buy" href="#" rel="noopener" target="_blank">Buy on Fourthwall</a>
+        <p class="tiny muted" id="mx-hint">You pick your size and colour again on Fourthwall.</p>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" id="mx-data" set:html={JSON.stringify(data)} />
 </Base>
+
+<script>
+  type P = { name: string; url: string; img: string; imgs: string[]; price: number; was: number | null; from: boolean; text: string; specs: string[]; colors: string[]; swatches: string[]; sizes: string[]; catLabel: string; note: string };
+  const usd = (n: number) => `$${n.toFixed(2)}`;
+  function init() {
+    const grid = document.getElementById('mx-grid');
+    const dlg = document.getElementById('mx-dialog') as HTMLDialogElement | null;
+    if (!grid || !dlg || grid.dataset.ready) return;
+    grid.dataset.ready = '1';
+    const data: P[] = JSON.parse(document.getElementById('mx-data')!.textContent || '[]');
+    const cards = Array.from(grid.querySelectorAll<HTMLAnchorElement>('.mx-card'));
+    const $ = (id: string) => document.getElementById(id)!;
+
+    // Filter + sort
+    let cat = 'all';
+    const apply = () => {
+      const sort = ($('mx-sort') as HTMLSelectElement).value;
+      const list = [...cards].sort((a, b) => sort === 'featured' ? +a.dataset.i! - +b.dataset.i! : (sort === 'low' ? 1 : -1) * (+a.dataset.price! - +b.dataset.price!));
+      for (const c of list) { c.hidden = cat !== 'all' && c.dataset.cat !== cat; grid.append(c); }
+    };
+    document.querySelectorAll<HTMLButtonElement>('.mx-f').forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.cat!;
+      document.querySelectorAll('.mx-f').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }));
+    $('mx-sort').addEventListener('change', apply);
+
+    // Quick view
+    const pick = (box: HTMLElement, label: string, values: string[], swatches?: string[]) => {
+      box.innerHTML = '';
+      if (values.length < 2) { box.hidden = true; return; }
+      box.hidden = false;
+      const head = document.createElement('p');
+      head.className = 'tiny';
+      head.append(`${label}: `);
+      const cur = document.createElement('b');
+      cur.textContent = values[0];
+      head.append(cur);
+      const row = document.createElement('div');
+      row.className = 'mx-pick-row';
+      values.forEach((v, k) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = swatches ? 'mx-sw' : 'mx-sz';
+        btn.setAttribute('aria-pressed', String(k === 0));
+        btn.setAttribute('aria-label', v);
+        btn.title = v;
+        if (swatches) btn.style.background = swatches[k]; else btn.textContent = v;
+        btn.addEventListener('click', () => {
+          row.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+          cur.textContent = v;
+        });
+        row.append(btn);
+      });
+      box.append(head, row);
+    };
+    const open = (p: P) => {
+      const main = $('mx-main') as HTMLImageElement;
+      const imgs = Array.from(new Set([p.img, ...p.imgs]));
+      main.src = imgs[0]; main.alt = p.name;
+      const thumbs = $('mx-thumbs');
+      thumbs.innerHTML = '';
+      thumbs.hidden = imgs.length < 2;
+      imgs.forEach((src, k) => {
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.setAttribute('aria-pressed', String(k === 0));
+        t.setAttribute('aria-label', `Picture ${k + 1}`);
+        const im = document.createElement('img');
+        im.src = src; im.alt = '';
+        t.append(im);
+        t.addEventListener('click', () => { main.src = src; thumbs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === t))); });
+        thumbs.append(t);
+      });
+      $('mx-cat').textContent = p.catLabel;
+      $('mx-name').textContent = p.name;
+      $('mx-price').innerHTML = `${p.from ? '<small>From </small>' : ''}${p.was ? `<s>${usd(p.was)}</s>` : ''}${usd(p.price)}`;
+      $('mx-text').textContent = p.text;
+      const specs = $('mx-specs');
+      specs.innerHTML = '';
+      p.specs.forEach((s) => { const li = document.createElement('li'); li.textContent = s; specs.append(li); });
+      specs.hidden = !p.specs.length;
+      pick($('mx-colors'), 'Colour', p.colors, p.swatches);
+      pick($('mx-sizes'), 'Size', p.sizes);
+      $('mx-hint').hidden = p.colors.length < 2 && p.sizes.length < 2;
+      $('mx-note').textContent = p.note;
+      ($('mx-buy') as HTMLAnchorElement).href = p.url;
+      dlg.showModal();
+    };
+    cards.forEach((c) => c.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let people open the shop in a new tab directly
+      e.preventDefault();
+      open(data[+c.dataset.i!]);
+    }));
+    dlg.querySelector('.mx-close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>
+
 <style>
-  .mx-jump { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mx-jump .chip { text-decoration: none; }
-  .mx-jump .chip:hover { border-color: var(--red); }
-  .mx-group { scroll-margin-top: 80px; }
-  .mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+  .mx-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; position: sticky; top: 76px; z-index: 5; background: rgba(10,10,10,0.92); backdrop-filter: blur(8px); padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .mx-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mx-f { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); font-weight: 600; font-size: 15px; transition: border-color .2s, background .2s; }
+  .mx-f span { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .mx-f:hover { border-color: var(--red); }
+  .mx-f[aria-pressed='true'] { background: var(--red); border-color: var(--red); }
+  .mx-f[aria-pressed='true'] span { color: #fff; }
+  .mx-f:focus-visible { outline: 2px solid var(--red-text); outline-offset: 2px; }
+  .mx-sort { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .mx-sort select { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); padding: 8px 12px; font: inherit; color-scheme: dark; }
+
+  .mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }
   .mx-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s, transform .2s; }
-  .mx-card:hover { border-color: var(--red); transform: translateY(-2px); }
+  .mx-card[hidden] { display: none; }
+  .mx-card:hover { border-color: var(--red); transform: translateY(-3px); }
   .mx-img { position: relative; aspect-ratio: 1; background: #f3f3f3; overflow: hidden; display: block; }
-  .mx-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s, transform .4s; }
+  .mx-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s, transform .5s; }
   .mx-alt { opacity: 0; }
   .mx-card:hover .mx-alt { opacity: 1; }
-  .mx-card:hover .mx-img img:first-child { transform: scale(1.03); }
-  .mx-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
-  .mx-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; }
-  .mx-text { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .mx-specs { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--dim); }
+  .mx-card:hover .mx-img img { transform: scale(1.04); }
+  .mx-sale { position: absolute; top: 10px; left: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; text-transform: uppercase; letter-spacing: .06em; }
+  .mx-quick { position: absolute; inset: auto 0 0 0; text-align: center; padding: 10px; background: rgba(0,0,0,0.82); font-weight: 600; font-size: 14px; transform: translateY(100%); transition: transform .25s; }
+  .mx-card:hover .mx-quick, .mx-card:focus-visible .mx-quick { transform: none; }
+  .mx-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+  .mx-name { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.1; }
   .mx-opts { display: flex; align-items: center; gap: 12px; }
   .mx-swatches { display: flex; gap: 6px; }
   .mx-swatches i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-strong); }
-  .mx-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; }
-  .mx-price { font-family: var(--font-display); font-weight: 700; font-size: 26px; }
-  .mx-price s { font-size: 16px; font-weight: 500; color: var(--dim); margin-right: 6px; }
-  .mx-price small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .mx-price { margin-top: auto; font-family: var(--font-display); font-weight: 700; font-size: 26px; }
+  .mx-price s, .mx-price :global(s) { font-size: 16px; font-weight: 500; color: var(--dim); margin-right: 6px; }
+  .mx-price small, .mx-price :global(small) { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+  .mx-dialog { width: min(1040px, calc(100vw - 24px)); max-height: calc(100vh - 32px); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); padding: 0; }
+  .mx-dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
+  .mx-dialog[open] { animation: mx-in .2s ease-out; }
+  @keyframes mx-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+  .mx-close { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; font-size: 28px; line-height: 1; width: 40px; height: 40px; display: grid; place-items: center; background: rgba(0,0,0,0.6); z-index: 2; }
+  .mx-close:hover { color: var(--red-text); }
+  .mx-dlg { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .mx-gallery { background: #f3f3f3; display: flex; flex-direction: column; }
+  .mx-main { aspect-ratio: 1; }
+  .mx-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mx-thumbs { display: flex; gap: 6px; padding: 8px; background: #0f0f0f; }
+  .mx-thumbs[hidden] { display: none; }
+  :global(.mx-thumbs button) { all: unset; cursor: pointer; width: 64px; height: 64px; border: 2px solid transparent; background: #f3f3f3; }
+  :global(.mx-thumbs button[aria-pressed='true']) { border-color: var(--red); }
+  :global(.mx-thumbs img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mx-info { align-content: start; justify-content: flex-start; padding: clamp(24px, 4vw, 40px); overflow-y: auto; }
+  .mx-info p, .mx-info h2 { margin: 0; }
+  .mx-info .mx-price { margin-top: 0; }
+  .mx-info [hidden] { display: none; }
+  .mx-spec { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .mx-pick { display: flex; flex-direction: column; gap: 8px; }
+  :global(.mx-pick-row) { display: flex; flex-wrap: wrap; gap: 8px; }
+  :global(.mx-sw) { all: unset; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); outline: 2px solid transparent; outline-offset: 2px; }
+  :global(.mx-sw[aria-pressed='true']) { outline-color: var(--red); }
+  :global(.mx-sz) { all: unset; cursor: pointer; min-width: 40px; text-align: center; padding: 6px 10px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; }
+  :global(.mx-sz[aria-pressed='true']) { border-color: var(--red); background: var(--red); }
+  :global(.mx-sw:focus-visible), :global(.mx-sz:focus-visible), :global(.mx-thumbs button:focus-visible) { outline: 2px solid var(--red-text); outline-offset: 2px; }
+  #mx-buy { align-self: flex-start; }
+
   .mx-custom { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; border: 1px solid var(--line); background: var(--surface); padding: clamp(20px, 4vw, 40px); }
   .mx-custom img { width: 100%; height: auto; background: #f3f3f3; }
   .mx-custom p { margin: 0; }
   .mx-checkout { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
   .mx-checkout p { margin: 0; }
   .mx-checkout .btn { white-space: nowrap; flex: none; }
-  @media (max-width: 760px) { .mx-custom { grid-template-columns: 1fr; } .mx-checkout { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 760px) {
+    .mx-dlg { grid-template-columns: 1fr; }
+    .mx-custom { grid-template-columns: 1fr; }
+    .mx-checkout { flex-direction: column; align-items: flex-start; }
+    .mx-bar { top: 0; }
+  }
 </style>
