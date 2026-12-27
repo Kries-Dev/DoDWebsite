@@ -4,7 +4,7 @@ interface Props { event: DodEvent; past?: boolean }
 const { event, past = false } = Astro.props;
 ---
 <a class:list={['row', 'ev-row', { 'has-logo': !!event.logo }]} href={`/events/${event.slug}/`}>
-  {event.logo && <img class="ev-logo" src={event.logo} alt="" width="64" height="57" loading="lazy" />}
+  {event.logo && <img class="ev-logo" src={event.logo} alt="" width="64" height="67" loading="lazy" />}
   <span class="row-date">{event.when}</span>
   <span class="row-title">{event.title}</span>
   <span class="muted small" style="min-width:200px">{event.game}</span>
