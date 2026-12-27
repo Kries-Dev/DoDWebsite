@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+const play = 'https://fighter.thedodclan.com';
+const modes = [
+  { n: '01', title: 'Stage mode', art: 'fort_gate', text: 'Fight your way through stage after stage of enemies, from the fort gate to the throne room.' },
+  { n: '02', title: 'Survival', art: 'cells', text: 'Wave after wave and no way out. Stay standing as long as you can and post a time to beat.' },
+  { n: '03', title: '1v1', art: 'rooftop_sunset', text: 'Settle it with your frenemies. One fighter each, one rooftop, no excuses.' },
+  { n: '04', title: 'Team games', art: 'fort_yard', text: 'Team up with clanmates and brawl it out in team matches, just like a clan war — only with fists.' },
+  { n: '05', title: 'Ladder', art: 'throne', text: 'Every ranked match counts. Climb the DoD Fighter ladder and take the throne.' },
+  { n: '06', title: 'Achievements', art: 'barracks', text: 'Dominated everyone already? There are still achievements to hunt down.' },
+];
+---
+<Base title="DoD Fighter" description="DoD Fighter: play as a DoD member in a 2.5D brawler. Stage mode, survival, 1v1, team games, a ladder and achievements.">
+  <section class="fx-hero">
+    <img class="fx-hero-bg" src="/fighter/hero.webp" alt="" width="1672" height="941" />
+    <div class="wrap fx-hero-inner">
+      <div class="stack fx-hero-text">
+        <span class="eyebrow">DoD Fighter · fighter.thedodclan.com</span>
+        <h1 class="display-xl">Fighter</h1>
+        <p class="lead">Tired of waiting around for games? Now there's something to do in between. Step into the ring as yourself.</p>
+        <div class="btns">
+          <a class="btn primary" href={play} rel="noopener" target="_blank">Register and play</a>
+          <a class="btn" href="#modes">See the modes</a>
+        </div>
+      </div>
+      <img class="fx-logo" src="/fighter/logo.webp" alt="DoD Fighter logo" width="480" height="480" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap fx-intro">
+      <div class="stack prose" style="--gap:18px">
+        <h2 class="h2">More than a name on the roster</h2>
+        <p>A lot of people don't like to sit around waiting for games. Now there's something to do. Being a DoD member means you can be immortalised not only as a clan member, but as so much more.</p>
+        <p>In DoD Fighter you reimagine yourself as a 2.5D fighter. Fight countless enemies in Stage mode, survive as long as possible in Survival, and play epic matches against your frenemies in 1v1 or team games. To top it all off, there's an actual ladder. And if you've dominated everyone, you can still hunt for achievements.</p>
+        <p>Relive DoD's clashes and rivalries, and fight Age of Mythology players in a totally different context.</p>
+        <p class="fx-strong">Register now and start playing!</p>
+      </div>
+      <div class="fx-roster" aria-label="DoD members as fighters">
+        <figure><img src="/fighter/godschalk.webp" alt="[DoD]Godschalk as a fighter" width="440" height="657" loading="lazy" /><figcaption>Godschalk</figcaption></figure>
+        <figure><img src="/fighter/kries.webp" alt="[DoD]Kries as a fighter" width="246" height="351" loading="lazy" /><figcaption>Kries</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="modes">
+    <div class="wrap stack" style="--gap:32px">
+      <h2 class="h2">Ways to fight</h2>
+      <div class="grid" style="--min:300px">
+        {modes.map((m) => (
+          <article class="fx-mode">
+            <img src={`/fighter/${m.art}.webp`} alt="" width="900" height="300" loading="lazy" />
+            <div class="fx-mode-body">
+              <span class="tiny">{m.n}</span>
+              <h3 class="card-title">{m.title}</h3>
+              <p class="muted">{m.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="fx-outro">
+        <img class="fx-outro-bg" src="/fighter/hero.webp" alt="" width="1672" height="941" loading="lazy" />
+        <div class="stack fx-outro-text" style="--gap:20px">
+          <p class="display-l">See you on the rainy streets.</p>
+          <div class="btns">
+            <a class="btn primary" href={play} rel="noopener" target="_blank">Play DoD Fighter</a>
+            <a class="btn" href={site.discord} rel="noopener">Join our Discord</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .fx-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); isolation: isolate; }
+  .fx-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; z-index: -2; }
+  .fx-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0.25) 100%), linear-gradient(0deg, #000 0%, transparent 40%); }
+  .fx-hero-inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: clamp(64px, 10vw, 140px) clamp(48px, 7vw, 96px); }
+  .fx-hero-text { max-width: 620px; }
+  .fx-logo { width: min(100%, 380px); height: auto; justify-self: end; filter: drop-shadow(0 20px 48px rgba(0,0,0,0.7)); }
+  .fx-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .fx-intro .prose p { margin: 0; }
+  .fx-strong { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--red-text); }
+  .fx-roster { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 32px); padding: 32px 16px 0; background: radial-gradient(ellipse at 50% 85%, rgba(192,57,43,0.28), transparent 65%); border-bottom: 1px solid var(--line); }
+  .fx-roster figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .fx-roster img { height: clamp(220px, 26vw, 320px); width: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.6)); }
+  .fx-roster figcaption { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; }
+  .fx-mode { background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; transition: border-color .2s; }
+  .fx-mode:hover { border-color: var(--red); }
+  .fx-mode img { width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+  .fx-mode-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .fx-mode-body p { margin: 0; }
+  .fx-outro { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line); padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px); }
+  .fx-outro-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; z-index: -2; }
+  .fx-outro::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.88), rgba(0,0,0,0.45)); }
+  .fx-outro-text .display-l { margin: 0; max-width: 14ch; font-family: var(--font-display); font-weight: 700; line-height: 1; }
+  @media (max-width: 860px) {
+    .fx-hero-inner, .fx-intro { grid-template-columns: 1fr; }
+    .fx-logo { justify-self: start; width: 200px; order: -1; }
+  }
+</style>

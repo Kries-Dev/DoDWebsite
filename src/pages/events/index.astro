@@ -5,42 +5,234 @@ import PastEventRow from '../../components/PastEventRow.astro';
 import site from '../../data/site.json';
 import { upcoming, pastEvents, pastByYear } from '../../lib/events';
 const firstYear = pastEvents[pastEvents.length - 1]?.sort.slice(0, 4);
+
+// FFA: every free-for-all in the record, plus any upcoming FFA from events.json.
+const isFfa = (s: string) => /\bffa\b|free-for-all/i.test(s);
+const ffaPast = pastEvents.filter((e) => isFfa(`${e.title} ${e.format ?? ''}`));
+const ffaNext = upcoming.filter((e) => isFfa(`${e.title} ${e.tagline ?? ''}`));
+const ffaSince = ffaPast[ffaPast.length - 1]?.sort.slice(0, 4);
+
+const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
 ---
-<Base title="Events" description={`Deities of Death events: the Mythic Clan League, open FFAs, clan wars and ${pastEvents.length} tournaments since ${firstYear}.`}>
+<Base title="Events" description={`Deities of Death events: the Mythic Clan League, open FFAs, the AoM Hidden Cup and ${pastEvents.length} tournaments since ${firstYear}.`}>
   <section class="page-hero">
     <div class="wrap stack">
       <span class="eyebrow">Competitions</span>
       <h1 class="display-l">Events</h1>
       <p class="lead">Leagues, tournaments, clan wars and open community nights run by DoD since {firstYear}. New events are announced on Discord first.</p>
     </div>
-  </section>
-  <section class="section">
-    <div class="wrap stack" style="--gap:56px">
-      <div class="stack" style="--gap:16px">
-        <h2 class="h3">Upcoming</h2>
-        {upcoming.length
-          ? <div class="rows">{upcoming.map((e) => <EventRow event={e} />)}</div>
-          : <div class="card"><p class="muted">No events scheduled right now. <a href={site.discord} rel="noopener">Join the Discord</a> to hear about the next one first.</p></div>}
-      </div>
-      <div class="stack" style="--gap:16px">
-        <div class="head-row">
-          <h2 class="h3">Past events</h2>
-          <span class="muted small">{pastEvents.length} events · {firstYear} – today</span>
-        </div>
-        <div class="stack" style="--gap:28px">
-          {pastByYear.map(([year, list]) => (
-            <div class="year">
-              <h3 class="year-label">{year}</h3>
-              <div class="rows">{list.map((e) => <PastEventRow event={e} />)}</div>
-            </div>
-          ))}
-        </div>
+    <div class="wrap" data-tabs>
+      <div class="tabs ev-tabs" role="tablist" aria-label="Event type">
+        <button class="tab" role="tab" id="tab-all" aria-controls="panel-all" aria-selected="true" data-hash="all">
+          All events <span class="tab-tag">{pastEvents.length + upcoming.length}</span>
+        </button>
+        <button class="tab" role="tab" id="tab-ffa" aria-controls="panel-ffa" aria-selected="false" tabindex="-1" data-hash="ffa">
+          FFA <span class="tab-tag">{ffaPast.length} editions</span>
+        </button>
+        <button class="tab" role="tab" id="tab-hidden-cup" aria-controls="panel-hidden-cup" aria-selected="false" tabindex="-1" data-hash="hidden-cup">
+          Hidden Cup <span class="tab-tag on">Jan 2027</span>
+        </button>
       </div>
     </div>
   </section>
+
+  <!-- All events -->
+  <div id="panel-all" role="tabpanel" aria-labelledby="tab-all" tabindex="0">
+    <section class="section">
+      <div class="wrap stack" style="--gap:56px">
+        <div class="stack" style="--gap:16px">
+          <h2 class="h3">Upcoming</h2>
+          {upcoming.length
+            ? <div class="rows">{upcoming.map((e) => <EventRow event={e} />)}</div>
+            : <div class="card"><p class="muted">No events scheduled right now. <a href={site.discord} rel="noopener">Join the Discord</a> to hear about the next one first.</p></div>}
+        </div>
+        <div class="stack" style="--gap:16px">
+          <div class="head-row">
+            <h2 class="h3">Past events</h2>
+            <span class="muted small">{pastEvents.length} events · {firstYear} – today</span>
+          </div>
+          <div class="stack" style="--gap:28px">
+            {pastByYear.map(([year, list]) => (
+              <div class="year">
+                <h3 class="year-label">{year}</h3>
+                <div class="rows">{list.map((e) => <PastEventRow event={e} />)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FFA -->
+  <div id="panel-ffa" role="tabpanel" aria-labelledby="tab-ffa" tabindex="0" hidden>
+    <section class="section">
+      <div class="wrap stack" style="--gap:48px">
+        <div class="ffa-intro">
+          <div class="stack" style="--gap:16px">
+            <span class="eyebrow">Open to everyone</span>
+            <h2 class="h2">DoD FFA</h2>
+            <p class="lead">Our community free-for-all. Everyone can join, clan member or not: one lobby, every player for themselves, and only one left standing.</p>
+            <p class="muted">Every edition brings something different: DoD-made maps, King of the Hill, Regicide, Vassal mode and more. Sign-ups and lobby details go out on Discord a few weeks before each edition.</p>
+            <div class="btns">
+              <a class="btn primary" href={site.discord} rel="noopener">Join the next FFA on Discord</a>
+            </div>
+          </div>
+          <dl class="facts ffa-facts">
+            <div class="fact"><dt>Editions</dt><dd>{ffaPast.length}</dd></div>
+            <div class="fact"><dt>Running since</dt><dd>{ffaSince}</dd></div>
+            <div class="fact"><dt>Entry</dt><dd>Free, open to all</dd></div>
+          </dl>
+        </div>
+
+        <div class="stack" style="--gap:16px">
+          <h3 class="h3">Next FFA</h3>
+          {ffaNext.length
+            ? <div class="rows">{ffaNext.map((e) => <EventRow event={e} />)}</div>
+            : <div class="card"><p class="muted">The next edition hasn't been announced yet. <a href={site.discord} rel="noopener">Join the Discord</a> to hear about it first.</p></div>}
+        </div>
+
+        <div class="stack" style="--gap:16px">
+          <div class="head-row">
+            <h3 class="h3">FFA history</h3>
+            <span class="muted small">{ffaPast.length} editions</span>
+          </div>
+          <div class="rows">{ffaPast.map((e) => <PastEventRow event={e} />)}</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden Cup -->
+  <div id="panel-hidden-cup" role="tabpanel" aria-labelledby="tab-hidden-cup" tabindex="0" hidden>
+    <section class="section hc">
+      <div class="wrap stack" style="--gap:56px">
+        <div class="hc-head">
+          <img class="hc-logo" src="/hidden-cup/logo-640.webp" alt="AoM Hidden Cup logo" width="640" height="711" />
+          <div class="stack" style="--gap:16px">
+            <span class="eyebrow">Age of Mythology: Retold · Tournament</span>
+            <h2 class="display-l">AoM Hidden Cup</h2>
+            <p class="lead">Nobody knows who they're playing. Every player competes under a Hidden Identity, so every match is decided by play, not by reputation.</p>
+            <p class="muted">We're moving into the next phase. Players and streamers have their Discord roles, and everything from here on runs through the AoM Hidden Cup category on our Discord.</p>
+            <div class="btns">
+              <a class="btn primary" href={site.discord} rel="noopener">Follow it on Discord</a>
+              <a class="btn" href="/events/aom-hidden-cup/">Event page</a>
+            </div>
+          </div>
+        </div>
+
+        <dl class="facts hc-facts">
+          <div class="fact"><dt>Live bracket draw</dt><dd>4 January 2027</dd></div>
+          <div class="fact"><dt>Official start</dt><dd class="hc-gold">11 January 2027</dd></div>
+          <div class="fact"><dt>Rulebook</dt><dd>Version 2.1</dd></div>
+        </dl>
+
+        <div class="stack" style="--gap:24px">
+          <h3 class="h2">Hidden identities</h3>
+          <div class="hc-identity">
+            <img src="/hidden-cup/crest-240.webp" alt="" width="240" height="239" loading="lazy" />
+            <div class="prose">
+              <p>Each player gets a personal invite with instructions for their Hidden Identity, including a dedicated Discord account and Steam account to play under. Behind the hood, you could be facing anyone.</p>
+              <p>Only the four main admins know who is behind each identity: {admins.map((a, i) => <><b>{a}</b>{i < admins.length - 2 ? ', ' : i === admins.length - 2 ? ' and ' : ''}</>)}.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack" style="--gap:24px">
+          <h3 class="h2">What to do next</h3>
+          <div class="grid" style="--min:280px">
+            <div class="card hc-card">
+              <span class="tiny">Players</span>
+              <span class="card-title">Set up your identity</span>
+              <ul class="muted">
+                <li>Check your personal invite or DM for your Hidden Identity instructions, including the dedicated Discord and Steam account.</li>
+                <li>Send a screenshot of your ping / server status to the main admins.</li>
+              </ul>
+            </div>
+            <div class="card hc-card">
+              <span class="tiny">Streamers</span>
+              <span class="card-title">Get the logos on screen</span>
+              <ul class="muted">
+                <li>Download the official logos below.</li>
+                <li>The official logo must be visible on screen during every broadcast.</li>
+                <li>Coordinate in <b>🏆hc-streamer</b>.</li>
+              </ul>
+            </div>
+            <div class="card hc-card">
+              <span class="tiny">Everyone</span>
+              <span class="card-title">Read the rulebook</span>
+              <ul class="muted">
+                <li>Read Rulebook version 2.1 before your first match or broadcast.</li>
+                <li>Questions? Tag <b>@Hidden Cup Admin</b> on Discord.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="hc-split">
+          <div class="stack" style="--gap:16px">
+            <h3 class="h3">On Discord</h3>
+            <div class="rows">
+              <div class="row"><span class="hc-chan">🏆hc-announcements</span><span class="muted">All official news</span></div>
+              <div class="row"><span class="hc-chan">🏆hc-general</span><span class="muted">Open chat for everyone</span></div>
+              <div class="row"><span class="hc-chan">🏆hc-streamer</span><span class="muted">Streamer coordination</span></div>
+            </div>
+            <p class="muted small">Roles: <b>@Hidden Cup Player</b>, <b>@Hidden Cup Streamer</b>, <b>@Hidden Cup Admin</b>.</p>
+          </div>
+          <div class="stack" style="--gap:16px">
+            <h3 class="h3">Official logos</h3>
+            <div class="hc-downloads">
+              <a class="hc-dl" href="/hidden-cup/aom-hidden-cup-logo.png" download>
+                <img src="/hidden-cup/logo-240.webp" alt="" width="240" height="267" loading="lazy" />
+                <span>Logo with title<small>PNG · transparent</small></span>
+              </a>
+              <a class="hc-dl" href="/hidden-cup/aom-hidden-cup-crest.png" download>
+                <img src="/hidden-cup/crest-240.webp" alt="" width="240" height="239" loading="lazy" />
+                <span>Crest only<small>PNG · transparent</small></span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="hc-gl">Good luck and have fun!</p>
+      </div>
+    </section>
+  </div>
 </Base>
 <style>
+  .ev-tabs { margin-top: 8px; }
+  .page-hero .stack { padding-bottom: 32px; }
   .year { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; }
   .year-label { font-family: var(--font-display); font-size: 32px; color: var(--muted); position: sticky; top: 96px; padding-top: 12px; }
+
+  .ffa-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end; }
+  .ffa-facts { grid-template-columns: 1fr; border-top: 0; }
+  .ffa-facts .fact { padding: 16px 0; border-left: 0 !important; padding-left: 0 !important; border-top: 1px solid var(--line); }
+
+  .hc { --gold: #e3a93b; background: radial-gradient(ellipse at 20% 0%, rgba(227,169,59,0.10), transparent 55%); }
+  .hc .eyebrow { color: var(--gold); }
+  .hc-gold { color: var(--gold); }
+  .hc-head { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .hc-logo { width: 100%; height: auto; filter: drop-shadow(0 18px 40px rgba(0,0,0,0.7)); }
+  .hc-identity { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 32px; align-items: center; }
+  .hc-identity img { width: 100%; height: auto; }
+  .hc-identity .prose p { margin: 0; }
+  .hc-card { border-top: 2px solid var(--gold); }
+  .hc-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .hc-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 64px); align-items: start; }
+  .hc-chan { font-weight: 700; min-width: 210px; }
+  .hc-downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .hc-dl { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s; }
+  .hc-dl:hover { border-color: var(--gold); }
+  .hc-dl img { width: 120px; height: auto; }
+  .hc-dl span { display: flex; flex-direction: column; align-items: center; font-weight: 700; }
+  .hc-dl small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .hc-gl { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); color: var(--gold); margin: 0; }
+
+  @media (max-width: 860px) {
+    .ffa-intro, .hc-head, .hc-split { grid-template-columns: 1fr; }
+    .hc-logo { max-width: 240px; }
+    .hc-identity { grid-template-columns: 96px minmax(0, 1fr); gap: 20px; }
+  }
   @media (max-width: 720px) { .year { grid-template-columns: 1fr; gap: 8px; } .year-label { position: static; font-size: 26px; padding-top: 0; } }
 </style>

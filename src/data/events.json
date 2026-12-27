@@ -80,5 +80,48 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "aom-hidden-cup",
+    "title": "AoM Hidden Cup",
+    "game": "Age of Mythology: Retold",
+    "start": "2027-01-11",
+    "end": "2027-01-11",
+    "when": "Starts Mon 11 Jan 2027",
+    "kind": "Tournament",
+    "tagline": "A tournament where every player competes under a hidden identity. Nobody knows who they're up against.",
+    "signup": null,
+    "body": [
+      "In the AoM Hidden Cup every player gets a Hidden Identity: a dedicated Discord account and Steam account to play under. Only the main admins know who is behind each identity, so every match is decided by play, not by reputation.",
+      "The bracket is drawn live on 4 January 2027 and the tournament officially starts on 11 January 2027."
+    ],
+    "details": [
+      {
+        "label": "Key dates",
+        "items": [
+          "Live bracket draw: 4 January 2027",
+          "Official start: 11 January 2027"
+        ]
+      },
+      {
+        "label": "Main admins",
+        "items": [
+          "[DoD]Godschalk, [DoD]J4Jc3, [DoD]Kries and Kostamudic — the only people who know the players' Hidden Identities"
+        ]
+      },
+      {
+        "label": "On Discord",
+        "items": [
+          "Announcements in #hc-announcements, under the AoM Hidden Cup category",
+          "Chat for everyone in #hc-general",
+          "Questions: tag @Hidden Cup Admin"
+        ]
+      }
+    ],
+    "link": {
+      "label": "Hidden Cup details",
+      "href": "/events/#hidden-cup"
+    },
+    "logo": "/hidden-cup/logo-240.webp"
   }
 ]
