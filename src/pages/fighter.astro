@@ -3,28 +3,38 @@ import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
 const play = 'https://fighter.thedodclan.com';
 const modes = [
-  { n: '01', title: 'Stage mode', art: 'fort_gate', text: 'Fight your way through stage after stage of enemies, from the fort gate to the throne room.' },
-  { n: '02', title: 'Survival', art: 'cells', text: 'Wave after wave and no way out. Stay standing as long as you can and post a time to beat.' },
-  { n: '03', title: '1v1', art: 'rooftop_sunset', text: 'Settle it with your frenemies. One fighter each, one rooftop, no excuses.' },
-  { n: '04', title: 'Team games', art: 'fort_yard', text: 'Team up with clanmates and brawl it out in team matches, just like a clan war — only with fists.' },
-  { n: '05', title: 'Ladder', art: 'throne', text: 'Every ranked match counts. Climb the DoD Fighter ladder and take the throne.' },
-  { n: '06', title: 'Achievements', art: 'barracks', text: 'Dominated everyone already? There are still achievements to hunt down.' },
+  { n: '01', title: 'Stage mode', art: 'fort', text: 'Fight your way through wave after wave of enemies and their bosses, alone, with a friend on the same keyboard or online.' },
+  { n: '02', title: '1 vs 1', art: 'street', text: 'Settle it with your frenemies. One fighter each, one street, no excuses.' },
+  { n: '03', title: 'Team games', art: 'yard', text: '2 vs 2 or 3 vs 3. Pick your side and brawl it out like a clan war, only with fists.' },
+  { n: '04', title: 'Online', art: 'cafe', text: 'Open a room, share the code and play together, whether that is a fight or a run through stage mode.' },
+  { n: '05', title: 'Ranked', art: 'hall', text: 'Every ranked match counts. Climb the DoD Fighter ladder, alone or as a team.' },
+  { n: '06', title: 'Practice', art: 'barr', text: 'Learn every move on a dummy before you take it to the ladder.' },
+];
+const members = [
+  ['darthnox', 'DarthNox'], ['kries', 'Kries'], ['mathilde', 'Mathilde'], ['cod1eh', 'Cod1eh'], ['j4jc3', 'J4Jc3'], ['godschalk', 'Godschalk'],
+  ['sjo', 'SJO'], ['jeth', 'Jeth'], ['cragg', 'CraggHack'], ['briefkees', 'BriefKees'], ['iamkaos', 'IamKaos'], ['narcotic', 'Narcotic'],
+];
+const bosses = [['ironhide', 'Ironhide'], ['urrbot', 'Urrbot'], ['dss', 'DSS'], ['benniwr', 'BenniWr'], ['eisomarto', 'Eisomarto'], ['crocodile', 'Crocodile']];
+const places = [
+  ['street', 'Rainy Street'], ['yard', 'Barracks Yard'], ['cells', 'Cell Block'], ['barr', 'Barracks'], ['hall', 'Throne Hall'], ['village', 'Lost Village'],
+  ['bridge', 'Forest Bridge'], ['sewer', 'The Sewer'], ['temple', 'Temple of the Sun'], ['church', 'The Church'], ['atrium', 'The Atrium'], ['arctic', 'Arctic'],
+  ['mine', 'Mine'], ['cafe', 'Sky Garden Café'],
 ];
 ---
-<Base title="DoD Fighter" description="DoD Fighter: play as a DoD member in a 2.5D brawler. Stage mode, survival, 1v1, team games, a ladder and achievements.">
+<Base title="DoD Fighter" description="DoD Fighter: play as a DoD member in a hand-drawn 2.5D brawler. Stage mode, 1 vs 1, team games, online play and a ranked ladder.">
   <section class="fx-hero">
-    <img class="fx-hero-bg" src="/fighter/hero.webp" alt="" width="1672" height="941" />
+    <img class="fx-hero-bg" src="/fighter/street.webp" alt="" width="2769" height="900" />
     <div class="wrap fx-hero-inner">
       <div class="stack fx-hero-text">
         <span class="eyebrow">DoD Fighter · fighter.thedodclan.com</span>
         <h1 class="display-xl">Fighter</h1>
-        <p class="lead">Tired of waiting around for games? Now there's something to do in between. Step into the ring as yourself.</p>
+        <p class="lead">Tired of waiting around for games? Now there's something to do in between. Step onto the rainy streets as yourself.</p>
         <div class="btns">
           <a class="btn primary" href={play} rel="noopener" target="_blank">Register and play</a>
           <a class="btn" href="#modes">See the modes</a>
         </div>
       </div>
-      <img class="fx-logo" src="/fighter/logo.webp" alt="DoD Fighter logo" width="480" height="480" />
+      <img class="fx-reaper" src="/fighter/reaper.webp" alt="" width="560" height="1021" />
     </div>
   </section>
 
@@ -37,9 +47,28 @@ const modes = [
         <p>Relive DoD's clashes and rivalries, and fight Age of Mythology players in a totally different context.</p>
         <p class="fx-strong">Register now and start playing!</p>
       </div>
-      <div class="fx-roster" aria-label="DoD members as fighters">
-        <figure><img src="/fighter/godschalk.webp" alt="[DoD]Godschalk as a fighter" width="440" height="657" loading="lazy" /><figcaption>Godschalk</figcaption></figure>
-        <figure><img src="/fighter/kries.webp" alt="[DoD]Kries as a fighter" width="246" height="351" loading="lazy" /><figcaption>Kries</figcaption></figure>
+      <figure class="fx-shot">
+        <img src="/fighter/shot-team.webp" alt="A 3 vs 3 fight on the rainy street in DoD Fighter" width="1280" height="720" loading="lazy" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack" style="--gap:28px">
+      <div class="head-row">
+        <h2 class="h2">The fighters</h2>
+        <span class="muted small">{members.length} DoD members and counting</span>
+      </div>
+      <div class="fx-roster">
+        {members.map(([id, name]) => (
+          <figure class="fx-card"><img src={`/fighter/roster/${id}.webp`} alt={`${name} in DoD Fighter`} width="360" height="420" loading="lazy" /><figcaption>{name}</figcaption></figure>
+        ))}
+      </div>
+      <h3 class="h3 fx-sub">Bosses you'll meet in stage mode</h3>
+      <div class="fx-roster fx-bosses">
+        {bosses.map(([id, name]) => (
+          <figure class="fx-card"><img src={`/fighter/roster/${id}.webp`} alt={`${name}, a boss in DoD Fighter`} width="360" height="420" loading="lazy" /><figcaption>{name}</figcaption></figure>
+        ))}
       </div>
     </div>
   </section>
@@ -50,7 +79,7 @@ const modes = [
       <div class="grid" style="--min:300px">
         {modes.map((m) => (
           <article class="fx-mode">
-            <img src={`/fighter/${m.art}.webp`} alt="" width="900" height="300" loading="lazy" />
+            <img src={`/fighter/places/${m.art}.webp`} alt="" width="480" height="240" loading="lazy" />
             <div class="fx-mode-body">
               <span class="tiny">{m.n}</span>
               <h3 class="card-title">{m.title}</h3>
@@ -63,9 +92,27 @@ const modes = [
   </section>
 
   <section class="section">
+    <div class="wrap stack" style="--gap:28px">
+      <h2 class="h2">In the game</h2>
+      <div class="fx-gallery">
+        <img class="big" src="/fighter/shot-combo.webp" alt="A combo with a fire blast on the rainy street" width="1280" height="720" loading="lazy" />
+        <img src="/fighter/shot-menu.webp" alt="The DoD Fighter title screen" width="1280" height="720" loading="lazy" />
+        <img src="/fighter/shot-pick.webp" alt="Choosing a fighter" width="1280" height="720" loading="lazy" />
+      </div>
+      <h3 class="h3 fx-sub">{places.length} places to fight</h3>
+      <div class="fx-places">
+        {places.map(([id, name]) => (
+          <figure><img src={`/fighter/places/${id}.webp`} alt="" width="480" height="240" loading="lazy" /><figcaption>{name}</figcaption></figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap">
       <div class="fx-outro">
-        <img class="fx-outro-bg" src="/fighter/hero.webp" alt="" width="1672" height="941" loading="lazy" />
+        <img class="fx-outro-bg" src="/fighter/street.webp" alt="" width="2769" height="900" loading="lazy" />
+        <img class="fx-outro-logo" src="/fighter/logo.webp" alt="" width="360" height="360" loading="lazy" />
         <div class="stack fx-outro-text" style="--gap:20px">
           <p class="display-l">See you on the rainy streets.</p>
           <div class="btns">
@@ -79,29 +126,46 @@ const modes = [
 </Base>
 <style>
   .fx-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); isolation: isolate; }
-  .fx-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; z-index: -2; }
-  .fx-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0.25) 100%), linear-gradient(0deg, #000 0%, transparent 40%); }
-  .fx-hero-inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: clamp(64px, 10vw, 140px) clamp(48px, 7vw, 96px); }
-  .fx-hero-text { max-width: 620px; }
-  .fx-logo { width: min(100%, 380px); height: auto; justify-self: end; filter: drop-shadow(0 20px 48px rgba(0,0,0,0.7)); }
-  .fx-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .fx-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 55%; z-index: -2; }
+  .fx-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 45%, rgba(0,0,0,0.2) 100%), linear-gradient(0deg, #000 0%, transparent 35%); }
+  .fx-hero-inner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; padding-top: clamp(56px, 8vw, 110px); }
+  .fx-hero-text { max-width: 620px; padding-bottom: clamp(48px, 7vw, 96px); }
+  .fx-reaper { width: min(100%, 340px); height: auto; justify-self: center; filter: drop-shadow(0 0 60px rgba(192,57,43,0.45)); margin-bottom: -4px; }
+  .fx-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
   .fx-intro .prose p { margin: 0; }
   .fx-strong { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--red-text); }
-  .fx-roster { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 32px); padding: 32px 16px 0; background: radial-gradient(ellipse at 50% 85%, rgba(192,57,43,0.28), transparent 65%); border-bottom: 1px solid var(--line); }
-  .fx-roster figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .fx-roster img { height: clamp(220px, 26vw, 320px); width: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.6)); }
-  .fx-roster figcaption { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; }
+  .fx-shot { margin: 0; border: 1px solid var(--line); }
+  .fx-shot img { width: 100%; height: auto; display: block; }
+  .fx-sub { margin-top: 16px; }
+  .fx-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .fx-card { margin: 0; position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--surface); transition: border-color .2s; }
+  .fx-card:hover { border-color: var(--red); }
+  .fx-card img { width: 100%; height: auto; display: block; transition: transform .3s; }
+  .fx-card:hover img { transform: scale(1.04); }
+  .fx-card figcaption { position: absolute; inset: auto 0 0 0; padding: 28px 12px 10px; background: linear-gradient(0deg, rgba(0,0,0,0.9), transparent); font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; }
   .fx-mode { background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; transition: border-color .2s; }
   .fx-mode:hover { border-color: var(--red); }
-  .fx-mode img { width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+  .fx-mode img { width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
   .fx-mode-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px; }
   .fx-mode-body p { margin: 0; }
-  .fx-outro { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line); padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px); }
-  .fx-outro-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; z-index: -2; }
-  .fx-outro::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.88), rgba(0,0,0,0.45)); }
+  .fx-gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; gap: 12px; }
+  .fx-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; border: 1px solid var(--line); }
+  .fx-gallery .big { grid-row: span 2; }
+  .fx-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .fx-places figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .fx-places img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+  .fx-places figcaption { font-size: 14px; color: var(--muted); }
+  .fx-outro { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line); padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px); display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
+  .fx-outro-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 60%; z-index: -2; }
+  .fx-outro::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0.45)); }
+  .fx-outro-logo { width: clamp(96px, 14vw, 180px); height: auto; flex: none; }
   .fx-outro-text .display-l { margin: 0; max-width: 14ch; font-family: var(--font-display); font-weight: 700; line-height: 1; }
   @media (max-width: 860px) {
     .fx-hero-inner, .fx-intro { grid-template-columns: 1fr; }
-    .fx-logo { justify-self: start; width: 200px; order: -1; }
+    .fx-reaper { display: none; }
+    .fx-gallery { grid-template-columns: 1fr; }
+    .fx-gallery .big { grid-row: auto; }
+    .fx-outro { flex-direction: column; align-items: flex-start; }
+    .fx-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

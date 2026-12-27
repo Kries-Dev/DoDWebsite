@@ -377,6 +377,41 @@
       "winner": "KeeN",
       "result": "2-1",
       "era": "aom-retold"
+    },
+    {
+      "title": "DoD vs PSGM and Friends showmatch",
+      "date": "21 Nov 2026",
+      "sort": "2026-11-21",
+      "format": "3v3 showmatch, Team A, ranked map pool",
+      "winner": "PSGM",
+      "result": "2-1",
+      "era": "aom-retold"
+    },
+    {
+      "title": "DoD vs CBB showmatch",
+      "date": "28 Nov 2026",
+      "sort": "2026-11-28",
+      "format": "3v3 showmatch, Team A, ranked map pool",
+      "winner": "CBB",
+      "result": "3-0",
+      "era": "aom-retold"
+    },
+    {
+      "title": "DoD FFA · Episode 7",
+      "date": "12 Dec 2026",
+      "sort": "2026-12-12",
+      "format": "Open event · FFA on Aztlan Oasis by [DoD]Skray and DoD Snowmad by [DoD]Cod1eh",
+      "winner": "Yannik the Yordle, Chepre, Regohole, Alien Bushmaster",
+      "era": "aom-retold"
+    },
+    {
+      "title": "DoD vs KanT showmatch",
+      "date": "20 Dec 2026",
+      "sort": "2026-12-20",
+      "format": "3v3 showmatch, DoD B vs KanT A, ranked map pool",
+      "winner": "DoD",
+      "result": "3-0",
+      "era": "aom-retold"
     }
   ]
 }
