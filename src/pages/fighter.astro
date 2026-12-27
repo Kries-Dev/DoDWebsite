@@ -10,16 +10,6 @@ const modes = [
   { n: '05', title: 'Ranked', art: 'hall', text: 'Every ranked match counts. Climb the DoD Fighter ladder, alone or as a team.' },
   { n: '06', title: 'Practice', art: 'barr', text: 'Learn every move on a dummy before you take it to the ladder.' },
 ];
-const members = [
-  ['darthnox', 'DarthNox'], ['kries', 'Kries'], ['mathilde', 'Mathilde'], ['cod1eh', 'Cod1eh'], ['j4jc3', 'J4Jc3'], ['godschalk', 'Godschalk'],
-  ['sjo', 'SJO'], ['jeth', 'Jeth'], ['cragg', 'CraggHack'], ['briefkees', 'BriefKees'], ['iamkaos', 'IamKaos'], ['narcotic', 'Narcotic'],
-];
-const bosses = [['ironhide', 'Ironhide'], ['urrbot', 'Urrbot'], ['dss', 'DSS'], ['benniwr', 'BenniWr'], ['eisomarto', 'Eisomarto'], ['crocodile', 'Crocodile']];
-const places = [
-  ['street', 'Rainy Street'], ['yard', 'Barracks Yard'], ['cells', 'Cell Block'], ['barr', 'Barracks'], ['hall', 'Throne Hall'], ['village', 'Lost Village'],
-  ['bridge', 'Forest Bridge'], ['sewer', 'The Sewer'], ['temple', 'Temple of the Sun'], ['church', 'The Church'], ['atrium', 'The Atrium'], ['arctic', 'Arctic'],
-  ['mine', 'Mine'], ['cafe', 'Sky Garden Café'],
-];
 ---
 <Base title="DoD Fighter" description="DoD Fighter: play as a DoD member in a hand-drawn 2.5D brawler. Stage mode, 1 vs 1, team games, online play and a ranked ladder.">
   <section class="fx-hero">
@@ -53,26 +43,6 @@ const places = [
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap stack" style="--gap:28px">
-      <div class="head-row">
-        <h2 class="h2">The fighters</h2>
-        <span class="muted small">{members.length} DoD members and counting</span>
-      </div>
-      <div class="fx-roster">
-        {members.map(([id, name]) => (
-          <figure class="fx-card"><img src={`/fighter/roster/${id}.webp`} alt={`${name} in DoD Fighter`} width="360" height="420" loading="lazy" /><figcaption>{name}</figcaption></figure>
-        ))}
-      </div>
-      <h3 class="h3 fx-sub">Bosses you'll meet in stage mode</h3>
-      <div class="fx-roster fx-bosses">
-        {bosses.map(([id, name]) => (
-          <figure class="fx-card"><img src={`/fighter/roster/${id}.webp`} alt={`${name}, a boss in DoD Fighter`} width="360" height="420" loading="lazy" /><figcaption>{name}</figcaption></figure>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="modes">
     <div class="wrap stack" style="--gap:32px">
       <h2 class="h2">Ways to fight</h2>
@@ -98,12 +68,6 @@ const places = [
         <img class="big" src="/fighter/shot-combo.webp" alt="A combo with a fire blast on the rainy street" width="1280" height="720" loading="lazy" />
         <img src="/fighter/shot-menu.webp" alt="The DoD Fighter title screen" width="1280" height="720" loading="lazy" />
         <img src="/fighter/shot-pick.webp" alt="Choosing a fighter" width="1280" height="720" loading="lazy" />
-      </div>
-      <h3 class="h3 fx-sub">{places.length} places to fight</h3>
-      <div class="fx-places">
-        {places.map(([id, name]) => (
-          <figure><img src={`/fighter/places/${id}.webp`} alt="" width="480" height="240" loading="lazy" /><figcaption>{name}</figcaption></figure>
-        ))}
       </div>
     </div>
   </section>
@@ -136,13 +100,6 @@ const places = [
   .fx-strong { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--red-text); }
   .fx-shot { margin: 0; border: 1px solid var(--line); }
   .fx-shot img { width: 100%; height: auto; display: block; }
-  .fx-sub { margin-top: 16px; }
-  .fx-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  .fx-card { margin: 0; position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--surface); transition: border-color .2s; }
-  .fx-card:hover { border-color: var(--red); }
-  .fx-card img { width: 100%; height: auto; display: block; transition: transform .3s; }
-  .fx-card:hover img { transform: scale(1.04); }
-  .fx-card figcaption { position: absolute; inset: auto 0 0 0; padding: 28px 12px 10px; background: linear-gradient(0deg, rgba(0,0,0,0.9), transparent); font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1; }
   .fx-mode { background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; transition: border-color .2s; }
   .fx-mode:hover { border-color: var(--red); }
   .fx-mode img { width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
@@ -151,10 +108,6 @@ const places = [
   .fx-gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; gap: 12px; }
   .fx-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; border: 1px solid var(--line); }
   .fx-gallery .big { grid-row: span 2; }
-  .fx-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-  .fx-places figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-  .fx-places img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
-  .fx-places figcaption { font-size: 14px; color: var(--muted); }
   .fx-outro { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line); padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px); display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
   .fx-outro-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 60%; z-index: -2; }
   .fx-outro::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0.45)); }
@@ -166,6 +119,5 @@ const places = [
     .fx-gallery { grid-template-columns: 1fr; }
     .fx-gallery .big { grid-row: auto; }
     .fx-outro { flex-direction: column; align-items: flex-start; }
-    .fx-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
