@@ -9,13 +9,16 @@ import coaches from '../data/coaches.json';
 import projects from '../data/projects.json';
 import media from '../data/media.json';
 import { upcoming, past } from '../lib/events';
-import { allBuilds } from '../lib/buildOrders';
+import { allBuilds, gods, godsByPantheon, contributors } from '../lib/buildOrders';
+import merch from '../data/merch.json';
 import { siTwitch, siYoutube, siDiscord } from 'simple-icons';
 
 const next = upcoming[0];
 const latest = past[0];
 const feature = next ?? latest;
 const shop = site.shopUrl ?? site.discord;
+const merchShirt = merch.items.find((i) => i.name === 'DoD Casual-T');
+const merchReaper = merch.items.find((i) => i.name.startsWith('Reaper Figurine'));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -126,6 +129,38 @@ const jsonLd = {
   </section>
 
   <section class="section">
+    <div class="wrap grid more" style="--min:300px">
+      <a class="card more-card" href="/fighter/">
+        <span class="more-img"><img src="/fighter/shot-team.webp" alt="A 3 vs 3 fight on the rainy street in DoD Fighter" width="1280" height="720" loading="lazy" /></span>
+        <span class="more-body">
+          <span class="eyebrow">New · DoD Fighter</span>
+          <span class="card-title">Fight as yourself</span>
+          <span class="muted">Waiting for a game? Step onto the rainy streets as your own 2.5D fighter. Clear stage mode, settle rivalries in 1 vs 1 or team fights, and climb the ranked ladder.</span>
+          <span class="more-link">Play DoD Fighter →</span>
+        </span>
+      </a>
+      <a class="card more-card" href="/events/#hidden-cup">
+        <span class="more-img hc-img"><img src="/hidden-cup/crest-640.webp" alt="AoM Hidden Cup crest" width="640" height="639" loading="lazy" /></span>
+        <span class="more-body">
+          <span class="eyebrow">Tournament · Jan 2027</span>
+          <span class="card-title">AoM Hidden Cup</span>
+          <span class="muted">Every player competes under a Hidden Identity, so nobody knows who they're up against. Live bracket draw on 4 January, first matches from 11 January 2027.</span>
+          <span class="more-link">About the Hidden Cup →</span>
+        </span>
+      </a>
+      <a class="card more-card" href="/build-orders/">
+        <span class="more-img"><img src="/pantheons/greek-960.webp" alt="" width="960" height="540" loading="lazy" /></span>
+        <span class="more-body">
+          <span class="eyebrow">Build order compendium</span>
+          <span class="card-title">Every god, every opening</span>
+          <span class="muted">{allBuilds.length} build orders for all {gods.length} gods across {godsByPantheon.length} pantheons, written by {contributors} community players. Eco, rush and water builds, with timings to the second.</span>
+          <span class="more-link">Choose your deity →</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap stack" style="--gap:32px">
       <div class="head-row">
         <div class="stack" style="--gap:8px">
@@ -199,12 +234,13 @@ const jsonLd = {
         <div class="stack" style="--gap:16px">
           <span class="eyebrow">Merch</span>
           <h2 class="h2">Suit up</h2>
-          <p class="muted">Official Deities of Death gear — premium apparel for those who command the battlefield. Orders and shipping run through our partner Fourthwall.</p>
+          <p class="muted">Official Deities of Death gear: shirts and hoodies for those who command the battlefield, plus handmade reaper figurines. Checkout runs through our partner Fourthwall.</p>
           <div class="btns"><a class="btn light" href="/merch/">See all merch</a></div>
         </div>
-        <a class="merch-shirt" href={`${shop.replace(/\/$/, '')}/products/dod-casual-t`} rel="noopener" aria-label="DoD Casual-T in the shop">
-          <img src={site.merchImage} alt="Black DoD Casual-T with the reaper" width="420" height="560" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()" />
-        </a>
+        <div class="merch-pics">
+          {merchShirt && <a class="merch-pic" href="/merch/" aria-label="DoD Casual-T"><img src={`${merchShirt.img}-600.webp`} alt="Black DoD Casual-T with the reaper" width="600" height="800" loading="lazy" /></a>}
+          {merchReaper && <a class="merch-pic" href="/merch/" aria-label="Reaper figurine"><img src={`${merchReaper.img}-600.webp`} alt="Black reaper figurine with a scythe" width="600" height="800" loading="lazy" /></a>}
+        </div>
       </div>
       <div class="card panel">
         <span class="eyebrow">Donate</span>
@@ -226,10 +262,20 @@ const jsonLd = {
   .brand-icon { width: 28px; height: 28px; fill: var(--brand); flex: none; }
   a.card.watch:hover { border-color: var(--brand); }
   .merch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
-  .merch-shirt { display: block; width: clamp(120px, 14vw, 170px); background: #e9e9e9; }
-  .merch-shirt img { display: block; width: 100%; height: auto; transition: transform 0.3s var(--ease-out); }
-  .merch-shirt:hover img { transform: translateY(-4px); }
-  @media (max-width: 520px) { .merch { grid-template-columns: 1fr; } .merch-shirt { width: 160px; } }
+  .merch-pics { display: flex; gap: 10px; }
+  .merch-pic { display: block; width: clamp(96px, 9vw, 130px); background: #f3f3f3; overflow: hidden; }
+  .merch-pic img { display: block; width: 100%; height: auto; transition: transform 0.3s var(--ease-out); }
+  @media (hover: hover) { .merch-pic:hover img { transform: scale(1.05); } }
+  @media (max-width: 520px) { .merch { grid-template-columns: 1fr; } .merch-pic { width: 130px; } }
+  .more-card { padding: 0; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; transition: border-color 0.2s; }
+  .more-card:hover { border-color: var(--red); }
+  .more-img { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--line); background: #000; }
+  .more-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s var(--ease-out); }
+  .hc-img { position: relative; background: radial-gradient(ellipse at 50% 60%, rgba(227, 169, 59, 0.16), transparent 70%), #0c0c0c; }
+  .hc-img img { position: absolute; inset: 8% 0; width: 100%; height: 84%; object-fit: contain; }
+  @media (hover: hover) { .more-card:hover .more-img img { transform: scale(1.04); } }
+  .more-body { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 24px; flex: 1; }
+  .more-link { margin-top: auto; padding-top: 6px; font-weight: 600; color: var(--red-text); }
   .home-hero { position: relative; overflow: hidden; }
   .hero-grid { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; padding-block: clamp(56px, 9vw, 112px) 56px; }
   .hero-copy { grid-column: 1 / span 7; min-width: 0; }
