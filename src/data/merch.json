@@ -1,16 +1,16 @@
 {
-  "_note": "From the BlueHorizon Fourthwall shop (USD). Refresh when products or prices change.",
+  "_note": "From the BlueHorizon Fourthwall shop (USD). Photos are copied to public/merch as <id>-600.webp and <id>-1100.webp. Refresh when products or prices change.",
   "shop": "https://bluehorizon-shop.fourthwall.com/collections/all",
   "items": [
     {
       "name": "Deities of Death Artwork – Vintage Red",
       "url": "https://bluehorizon-shop.fourthwall.com/products/copy-of-new-product-10",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/bbf0973e-d80a-4409-856b-3bcaf2808297.jpeg",
+      "img": "/merch/bbf0973e-d80",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/bbf0973e-d80a-4409-856b-3bcaf2808297.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/bfaaf394-a054-41e0-9f99-49b9931794a6.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/8e7ea1f0-2e2e-483b-88d6-31f6c62a91d3.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/37207b0d-3c23-4aa5-8a09-07641c147c12.jpeg"
+        "/merch/bbf0973e-d80",
+        "/merch/bfaaf394-a05",
+        "/merch/8e7ea1f0-2e2",
+        "/merch/37207b0d-3c2"
       ],
       "cat": "craft",
       "price": 53.8,
@@ -30,12 +30,12 @@
     {
       "name": "Deities of Death Artwork – Industrial",
       "url": "https://bluehorizon-shop.fourthwall.com/products/copy-of-new-product-9",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/ac4479a7-7a5a-492e-a105-92606da9ab65.jpeg",
+      "img": "/merch/ac4479a7-7a5",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/ac4479a7-7a5a-492e-a105-92606da9ab65.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/97ed0ce5-3f26-4017-815a-6e1875371838.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/b63e9411-2898-4fa3-9cdf-f8a70cb4f05f.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/363c88c9-2098-4111-a445-882af403b3f0.jpeg"
+        "/merch/ac4479a7-7a5",
+        "/merch/97ed0ce5-3f2",
+        "/merch/b63e9411-289",
+        "/merch/363c88c9-209"
       ],
       "cat": "craft",
       "price": 43.0,
@@ -55,12 +55,12 @@
     {
       "name": "Absolute Prostagma Badge – Black with Gold/Silver Details",
       "url": "https://bluehorizon-shop.fourthwall.com/products/copy-of-new-product-8",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/32030c73-8ad2-4e62-889d-c701b3a56931.jpeg",
+      "img": "/merch/32030c73-8ad",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/32030c73-8ad2-4e62-889d-c701b3a56931.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/973f620d-4a4a-4373-a2e3-c56d75f2731a.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/a329b2a4-0837-4d34-b7ea-9083bba76bad.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/eca88988-ea46-42af-9907-f4b5c63aa9c1.jpeg"
+        "/merch/32030c73-8ad",
+        "/merch/973f620d-4a4",
+        "/merch/a329b2a4-083",
+        "/merch/eca88988-ea4"
       ],
       "cat": "craft",
       "price": 7.55,
@@ -80,12 +80,12 @@
     {
       "name": "Reaper Figurine – Black with gold/silver finish",
       "url": "https://bluehorizon-shop.fourthwall.com/products/reaper-figurine-black-with-gold-silver-finish",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/64014670-fe2a-4adf-89dc-6e55d6a1d0a5.jpeg",
+      "img": "/merch/64014670-fe2",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/64014670-fe2a-4adf-89dc-6e55d6a1d0a5.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/2ed21382-ebd0-48ab-8d29-23925f1b3e5d.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/82c12f43-fd51-4ce6-bae7-3902f31c6c87.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/77b92e29-a74b-4364-8c5d-20798a14e5ca.jpeg"
+        "/merch/64014670-fe2",
+        "/merch/2ed21382-ebd",
+        "/merch/82c12f43-fd5",
+        "/merch/77b92e29-a74"
       ],
       "cat": "craft",
       "price": 16.15,
@@ -106,12 +106,12 @@
     {
       "name": "Reaper Badge – Black with Golden Details",
       "url": "https://bluehorizon-shop.fourthwall.com/products/copy-of-new-product-3",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/e0ce829c-e396-4544-87ca-5863eeceb4b9.jpeg",
+      "img": "/merch/e0ce829c-e39",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/e0ce829c-e396-4544-87ca-5863eeceb4b9.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/22baaec4-8cfa-4bc2-b906-a4e9b393b4c2.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/659ea27a-84e9-47f1-828a-b324a1b3d994.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/7368813e-563f-448e-a075-58dc318dfafb.jpeg"
+        "/merch/e0ce829c-e39",
+        "/merch/22baaec4-8cf",
+        "/merch/659ea27a-84e",
+        "/merch/7368813e-563"
       ],
       "cat": "craft",
       "price": 7.55,
@@ -131,12 +131,12 @@
     {
       "name": "Arkantos Figurine – Hand-Painted",
       "url": "https://bluehorizon-shop.fourthwall.com/products/copy-of-new-product-2",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/99c6161a-851a-4b39-a0f0-88529fccab20.jpeg",
+      "img": "/merch/99c6161a-851",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/99c6161a-851a-4b39-a0f0-88529fccab20.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/2d892b92-aef5-446b-b9fc-cad2da1f85ba.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/d2965c50-9d5c-4e6c-8b25-73438bbe5059.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/47fd4543-afce-4f0b-9a5e-d147001bc135.jpeg"
+        "/merch/99c6161a-851",
+        "/merch/2d892b92-aef",
+        "/merch/d2965c50-9d5",
+        "/merch/47fd4543-afc"
       ],
       "cat": "craft",
       "price": 26.9,
@@ -157,12 +157,12 @@
     {
       "name": "Arkantos Figurine – Unpainted Grey",
       "url": "https://bluehorizon-shop.fourthwall.com/products/copy-of-new-product",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1a7bf048-a665-40c1-8a78-4c74fcf9700e.jpeg",
+      "img": "/merch/1a7bf048-a66",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1a7bf048-a665-40c1-8a78-4c74fcf9700e.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/dd9f8cda-087e-402a-b07b-8c4ec4a6d61a.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/a601e3ff-64ff-46bd-9446-14be01fd28e2.jpeg",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/a10ca32f-394b-4249-92b4-359b4ca42073.jpeg"
+        "/merch/1a7bf048-a66",
+        "/merch/dd9f8cda-087",
+        "/merch/a601e3ff-64f",
+        "/merch/a10ca32f-394"
       ],
       "cat": "craft",
       "price": 13.45,
@@ -183,12 +183,12 @@
     {
       "name": "DoD Executive Gamer T - Members",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-executive-gamer-t-members",
-      "img": "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/47750e98-95d1-475a-be01-eff6914c4527.png",
+      "img": "/merch/47750e98-95d",
       "imgs": [
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/47750e98-95d1-475a-be01-eff6914c4527.png",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/994bfa90-2e3f-4b7c-a5ed-23fa92cd02f9.png",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1b31ea2e-3b79-42c6-950c-8819fdfe3bfc.png",
-        "https://cdn.fourthwall.com/offer/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/16cf3665-9df3-40ff-a894-59a31a6c9738.png"
+        "/merch/47750e98-95d",
+        "/merch/994bfa90-2e3",
+        "/merch/1b31ea2e-3b7",
+        "/merch/16cf3665-9df"
       ],
       "cat": "custom",
       "price": 30.0,
@@ -210,12 +210,12 @@
     {
       "name": "DoD Executive Hoodie - J4",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-executive-hoodie-j4",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/bf47361f-bc46-4c1c-a9db-9cb9b4ffcf38.webp",
+      "img": "/merch/bf47361f-bc4",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/bf47361f-bc46-4c1c-a9db-9cb9b4ffcf38.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/94391296-6519-4e6a-846a-fffe2cf4106f.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/e9c053a5-5818-4919-bbfb-4418da28fd0d.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/5e10f327-0c52-42fd-bb34-6f2a0a2a3a4d.webp"
+        "/merch/bf47361f-bc4",
+        "/merch/94391296-651",
+        "/merch/e9c053a5-581",
+        "/merch/5e10f327-0c5"
       ],
       "cat": "apparel",
       "price": 62.0,
@@ -241,10 +241,10 @@
     {
       "name": "DoD Baby Reaper T",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-baby-reaper-t",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/b04340ff-a1bf-4274-941e-6625ee7673c3.webp",
+      "img": "/merch/b04340ff-a1b",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/b04340ff-a1bf-4274-941e-6625ee7673c3.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/f4d37fa4-2ab8-4f30-b4f5-9476433fbba1.webp"
+        "/merch/b04340ff-a1b",
+        "/merch/f4d37fa4-2ab"
       ],
       "cat": "apparel",
       "price": 25.0,
@@ -267,12 +267,12 @@
     {
       "name": "DoD Executive Gamer T - J4jc3",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-executive-gamer-t-j4jc3-2",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/26958f65-f824-471e-83d9-3c442c302b99.webp",
+      "img": "/merch/26958f65-f82",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/26958f65-f824-471e-83d9-3c442c302b99.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/95f42e31-1a56-4ff8-a43d-be580413298d.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1e405817-ce9b-44c3-8a28-76ef6d184ea2.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/27c9ab2d-1889-45f8-add2-c586318dcb67.webp"
+        "/merch/26958f65-f82",
+        "/merch/95f42e31-1a5",
+        "/merch/1e405817-ce9",
+        "/merch/27c9ab2d-188"
       ],
       "cat": "apparel",
       "price": 29.99,
@@ -295,12 +295,12 @@
     {
       "name": "DoD Youth Supporter T",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-youth-supporter-t",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/b96c9756-e420-4ea6-9abe-dfa0d744b35e.webp",
+      "img": "/merch/b96c9756-e42",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/b96c9756-e420-4ea6-9abe-dfa0d744b35e.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/97af3e86-d0af-4a7d-883b-8d4317e2b2c0.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/5f961cf1-1dc0-4d2b-9d17-47980b7b2bb1.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/88f140ac-edff-41b2-9633-690bfcf06225.webp"
+        "/merch/b96c9756-e42",
+        "/merch/97af3e86-d0a",
+        "/merch/5f961cf1-1dc",
+        "/merch/88f140ac-edf"
       ],
       "cat": "apparel",
       "price": 25.0,
@@ -327,9 +327,9 @@
     {
       "name": "DoD Executive Notebook",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-executive-notebook",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/abb4e440-bfb3-414d-8ae6-55e9d77cbf13.webp",
+      "img": "/merch/abb4e440-bfb",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/abb4e440-bfb3-414d-8ae6-55e9d77cbf13.webp"
+        "/merch/abb4e440-bfb"
       ],
       "cat": "home",
       "price": 20.0,
@@ -349,12 +349,12 @@
     {
       "name": "DoD Coaster",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-coaster",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/005199d8-cde0-4933-814a-2fff4663c053.webp",
+      "img": "/merch/005199d8-cde",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/005199d8-cde0-4933-814a-2fff4663c053.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/9daa7a91-33bc-4888-a119-3fddb433ebde.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/4a085df4-d371-4f19-bdd7-256aa28e10ec.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/5b0551ff-d264-46c2-91e4-c3a8b7669378.webp"
+        "/merch/005199d8-cde",
+        "/merch/9daa7a91-33b",
+        "/merch/4a085df4-d37",
+        "/merch/5b0551ff-d26"
       ],
       "cat": "home",
       "price": 10.0,
@@ -372,12 +372,12 @@
     {
       "name": "DoD Mug",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-mug",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1c6776f0-97f4-430e-adef-6bb2f3a95a79.webp",
+      "img": "/merch/1c6776f0-97f",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1c6776f0-97f4-430e-adef-6bb2f3a95a79.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/0c71d44d-ce55-418a-ab2c-4faf1ca48d34.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/1fa8673e-042c-46b9-8b94-065fd513e20b.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/f4561954-41cc-4b79-baf8-c7c74d2aca78.webp"
+        "/merch/1c6776f0-97f",
+        "/merch/0c71d44d-ce5",
+        "/merch/1fa8673e-042",
+        "/merch/f4561954-41c"
       ],
       "cat": "home",
       "price": 14.0,
@@ -398,12 +398,12 @@
     {
       "name": "DoD Decoration Pillow",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-decoration-pillow",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/69bdc50c-ddc0-4a05-8568-626194a0cab0.webp",
+      "img": "/merch/69bdc50c-ddc",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/69bdc50c-ddc0-4a05-8568-626194a0cab0.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/eca3d826-5509-40bd-b294-3c0c6005abe0.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/d36ab834-b421-4e3b-a293-850a37afb409.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/e0668566-6730-4fc4-9b3e-6807fb628e21.webp"
+        "/merch/69bdc50c-ddc",
+        "/merch/eca3d826-550",
+        "/merch/d36ab834-b42",
+        "/merch/e0668566-673"
       ],
       "cat": "home",
       "price": 25.0,
@@ -423,12 +423,12 @@
     {
       "name": "DoD Mousepad",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-mousepad",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/6369a1dd-1abc-4b17-ab26-04d24551f028.webp",
+      "img": "/merch/6369a1dd-1ab",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/6369a1dd-1abc-4b17-ab26-04d24551f028.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/2e870c73-8148-42e8-8a30-2e518dd15342.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/00c375ce-718d-4885-bb6d-879f3ad672c8.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/14d93f32-a56a-4302-9326-fba885eaf8a9.webp"
+        "/merch/6369a1dd-1ab",
+        "/merch/2e870c73-814",
+        "/merch/00c375ce-718",
+        "/merch/14d93f32-a56"
       ],
       "cat": "home",
       "price": 15.0,
@@ -448,12 +448,12 @@
     {
       "name": "DoD Casual-T",
       "url": "https://bluehorizon-shop.fourthwall.com/products/dod-casual-t",
-      "img": "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/d1d9c8e5-9e9a-4918-be78-c02d4bbb42ff.webp",
+      "img": "/merch/d1d9c8e5-9e9",
       "imgs": [
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/d1d9c8e5-9e9a-4918-be78-c02d4bbb42ff.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/6262d543-324b-4c67-aaaf-d8e070fd5c4f.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/312f1d09-7c04-4c30-9e0c-e2bca45fc016.webp",
-        "https://cdn.fourthwall.com/customizations/sh_1081c4c1-dfd4-4ee3-87f3-08d3e849df9e/3b638f4b-49fc-4a99-83ec-2939c139da43.webp"
+        "/merch/d1d9c8e5-9e9",
+        "/merch/6262d543-324",
+        "/merch/312f1d09-7c0",
+        "/merch/3b638f4b-49f"
       ],
       "cat": "apparel",
       "price": 25.0,

@@ -173,7 +173,7 @@ a.row:hover .row-title { color: var(--red-text); }
 /* ── Motion ─────────────────────────────────────────────────────────────
    Reveal-on-scroll only hides content when scripts run and the visitor
    hasn't asked for reduced motion, so nothing is ever stuck invisible. */
-:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   [data-reveal]:not(.in) { opacity: 0; transform: translateY(28px); }
   [data-reveal='fade']:not(.in) { transform: none; }

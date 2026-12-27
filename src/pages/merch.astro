@@ -11,7 +11,9 @@ const CRAFT_NOTE = 'Made to order by BabaYaga and shipped directly by the maker.
 const items = merch.items.filter((i) => i.cat !== 'custom') as Item[];
 const custom = merch.items.find((i) => i.cat === 'custom') as Item | undefined;
 const counts = Object.fromEntries(Object.keys(CATS).map((c) => [c, items.filter((i) => i.cat === c).length]));
-const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'craft' ? CRAFT_NOTE : 'Printed and shipped by Fourthwall.', swatches: i.colors.map((c) => SWATCH[c] ?? '#777') }));
+// Photos live in public/merch; the script also builds paths, so carry the base path in the data.
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+const data = items.map((i) => ({ ...i, img: B + i.img, imgs: i.imgs.map((u) => B + u), catLabel: CATS[i.cat], note: i.cat === 'craft' ? CRAFT_NOTE : 'Printed and shipped by Fourthwall.', swatches: i.colors.map((c) => SWATCH[c] ?? '#777') }));
 ---
 <Base title="Merch" description="Official Deities of Death merch: shirts, hoodies, mugs, mousepads and handcrafted figurines. Prices in USD, checkout on Fourthwall.">
   <section class="page-hero">
@@ -19,6 +21,17 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
       <span class="eyebrow">Official DoD gear</span>
       <h1 class="display-l">Merch</h1>
       <p class="lead">Wear the reaper. Shirts, hoodies, desk gear and handmade figurines from the clan, made with BlueHorizon. Pick what you like here and check out on Fourthwall.</p>
+    </div>
+    <div class="mx-belt" aria-hidden="true">
+      {[0, 1].map((row) => (
+        <div class={`mx-belt-row r${row}`}>
+          {[0, 1].map(() => (
+            <div class="mx-belt-set">
+              {data.filter((_, k) => k % 2 === row).map((p) => <img src={`${p.img}-600.webp`} alt="" width="200" height="200" loading="eager" decoding="async" onload="this.classList.add('ok')" />)}
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   </section>
 
@@ -42,10 +55,11 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
         {data.map((p, i) => (
           <a class="mx-card" href={p.url} rel="noopener" target="_blank" data-i={i} data-cat={p.cat} data-price={p.price}>
             <span class="mx-img">
-              <img src={p.img} alt={p.name} width="600" height="600" loading="lazy" />
-              {p.imgs[1] && p.imgs[1] !== p.img && <img class="mx-alt" src={p.imgs[1]} alt="" width="600" height="600" loading="lazy" />}
+              <img class="mx-photo" src={`${p.img}-600.webp`} alt={p.name} width="600" height="600" loading="lazy" />
+              {p.imgs[1] && p.imgs[1] !== p.img && <img class="mx-alt" src={`${p.imgs[1]}-600.webp`} alt="" width="600" height="600" loading="lazy" />}
               {p.was && <span class="mx-sale">Sale</span>}
               <span class="mx-quick">Quick view</span>
+              <span class="mx-glow" aria-hidden="true"></span>
             </span>
             <span class="mx-body">
               <span class="tiny">{p.catLabel}</span>
@@ -68,7 +82,7 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
     <section class="section" id="custom">
       <div class="wrap">
         <div class="mx-custom">
-          <img src={custom.img} alt="Example of a custom DoD Executive Gamer T" width="600" height="600" loading="lazy" />
+          <img src={`${custom.img}-600.webp`} alt="Example of a custom DoD Executive Gamer T" width="600" height="600" loading="lazy" />
           <div class="stack" style="--gap:16px">
             <span class="eyebrow">Members</span>
             <h2 class="h2">Your own DoD shirt</h2>
@@ -131,13 +145,52 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
     const data: P[] = JSON.parse(document.getElementById('mx-data')!.textContent || '[]');
     const cards = Array.from(grid.querySelectorAll<HTMLAnchorElement>('.mx-card'));
     const $ = (id: string) => document.getElementById(id)!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+
+    // Arrival: cards rise in a wave as they scroll into view, once. Gaps shrink so it reads as a wave, not a metronome.
+    const GAPS = [0, 70, 130, 180, 220, 250, 270, 285];
+    if (!reduce.matches && 'IntersectionObserver' in window) {
+      let batch: HTMLElement[] = [];
+      let raf = 0;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { batch.push(e.target as HTMLElement); io.unobserve(e.target); }
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          batch.forEach((el, k) => { el.style.setProperty('--d', `${GAPS[Math.min(k, GAPS.length - 1)]}ms`); el.classList.add('mx-in'); });
+          batch = [];
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      cards.forEach((c) => { c.classList.add('mx-pre'); io.observe(c); });
+    }
+
+    // Hover: the card leans toward the pointer and a red light follows it. Mouse only.
+    cards.forEach((c) => {
+      c.addEventListener('pointermove', (e) => {
+        if (!fine.matches || reduce.matches) return;
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.style.setProperty('--rx', `${(0.5 - y) * 7}deg`);
+        c.style.setProperty('--ry', `${(x - 0.5) * 9}deg`);
+        c.style.setProperty('--gx', `${x * 100}%`);
+        c.style.setProperty('--gy', `${y * 100}%`);
+      });
+      c.addEventListener('pointerleave', () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
+    });
 
     // Filter + sort
     let cat = 'all';
     const apply = () => {
       const sort = ($('mx-sort') as HTMLSelectElement).value;
       const list = [...cards].sort((a, b) => sort === 'featured' ? +a.dataset.i! - +b.dataset.i! : (sort === 'low' ? 1 : -1) * (+a.dataset.price! - +b.dataset.price!));
-      for (const c of list) { c.hidden = cat !== 'all' && c.dataset.cat !== cat; grid.append(c); }
+      const run = () => { for (const c of list) { c.hidden = cat !== 'all' && c.dataset.cat !== cat; grid.append(c); } };
+      // Cards glide to their new places (View Transitions). Unsupported or reduced motion: instant.
+      const vt = (document as any).startViewTransition;
+      if (!vt || reduce.matches) return run();
+      cards.forEach((c) => (c.style.viewTransitionName = `mx-c${c.dataset.i}`));
+      document.documentElement.dataset.mxVt = 'grid';
+      const t = vt.call(document, run);
+      t.finished.finally(() => { delete document.documentElement.dataset.mxVt; cards.forEach((c) => (c.style.viewTransitionName = '')); });
     };
     document.querySelectorAll<HTMLButtonElement>('.mx-f').forEach((b) => b.addEventListener('click', () => {
       cat = b.dataset.cat!;
@@ -178,7 +231,7 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
     const open = (p: P) => {
       const main = $('mx-main') as HTMLImageElement;
       const imgs = Array.from(new Set([p.img, ...p.imgs]));
-      main.src = imgs[0]; main.alt = p.name;
+      main.src = `${imgs[0]}-1100.webp`; main.alt = p.name;
       const thumbs = $('mx-thumbs');
       thumbs.innerHTML = '';
       thumbs.hidden = imgs.length < 2;
@@ -188,9 +241,15 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
         t.setAttribute('aria-pressed', String(k === 0));
         t.setAttribute('aria-label', `Picture ${k + 1}`);
         const im = document.createElement('img');
-        im.src = src; im.alt = '';
+        im.src = `${src}-600.webp`; im.alt = '';
         t.append(im);
-        t.addEventListener('click', () => { main.src = src; thumbs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === t))); });
+        t.addEventListener('click', () => {
+          const big = `${src}-1100.webp`;
+          if (main.getAttribute('src') === big) return;
+          main.src = big;
+          main.classList.remove('mx-swap'); void main.offsetWidth; main.classList.add('mx-swap');
+          thumbs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+        });
         thumbs.append(t);
       });
       $('mx-cat').textContent = p.catLabel;
@@ -206,15 +265,47 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
       $('mx-hint').hidden = p.colors.length < 2 && p.sizes.length < 2;
       $('mx-note').textContent = p.note;
       ($('mx-buy') as HTMLAnchorElement).href = p.url;
-      dlg.showModal();
+    };
+    // Quick view: the card's photo flies into the window and back out on close.
+    let from: HTMLElement | null = null;
+    const morph = (swap: () => void | Promise<void>) => {
+      const vt = (document as any).startViewTransition;
+      if (!vt || reduce.matches) return swap();
+      document.documentElement.dataset.mxVt = 'qv';
+      const t = vt.call(document, swap);
+      t.finished.finally(() => delete document.documentElement.dataset.mxVt);
+    };
+    const show = (p: P, card: HTMLElement) => {
+      from = card.querySelector<HTMLElement>('.mx-photo');
+      const main = $('mx-main');
+      if (from) from.style.viewTransitionName = 'mx-photo';
+      morph(async () => {
+        if (from) from.style.viewTransitionName = '';
+        open(p);
+        // Wait (briefly) for the big photo so the morph lands on a real image, not an empty box.
+        await Promise.race([(main as HTMLImageElement).decode().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+        main.style.viewTransitionName = 'mx-photo';
+        dlg.showModal();
+      });
+    };
+    const hide = () => {
+      const main = $('mx-main');
+      if (!dlg.open) return;
+      morph(() => {
+        main.style.viewTransitionName = '';
+        dlg.close();
+        if (from) from.style.viewTransitionName = 'mx-photo';
+      });
+      setTimeout(() => { if (from) from.style.viewTransitionName = ''; }, 600);
     };
     cards.forEach((c) => c.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let people open the shop in a new tab directly
       e.preventDefault();
-      open(data[+c.dataset.i!]);
+      show(data[+c.dataset.i!], c);
     }));
-    dlg.querySelector('.mx-close')!.addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.querySelector('.mx-close')!.addEventListener('click', hide);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) hide(); });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); hide(); });
   }
   document.addEventListener('astro:page-load', init);
 </script>
@@ -222,7 +313,7 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
 <style>
   .mx-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; position: sticky; top: 76px; z-index: 5; background: rgba(10,10,10,0.92); backdrop-filter: blur(8px); padding: 12px 0; border-bottom: 1px solid var(--line); }
   .mx-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mx-f { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); font-weight: 600; font-size: 15px; transition: border-color .2s, background .2s; }
+  .mx-f { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); font-weight: 600; font-size: 15px; transition: border-color 200ms ease, background-color 200ms ease, scale 160ms var(--ease-out); }
   .mx-f span { font-size: 12px; color: var(--muted); font-weight: 500; }
   .mx-f:hover { border-color: var(--red); }
   .mx-f[aria-pressed='true'] { background: var(--red); border-color: var(--red); }
@@ -232,17 +323,52 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
   .mx-sort select { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); padding: 8px 12px; font: inherit; color-scheme: dark; }
 
   .mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }
-  .mx-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s, transform .2s; }
+  .mx-card { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); text-decoration: none;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 200ms var(--ease-out), scale 160ms var(--ease-out), border-color 200ms ease; }
   .mx-card[hidden] { display: none; }
-  .mx-card:hover { border-color: var(--red); transform: translateY(-3px); }
+  .mx-card:active { scale: 0.98; }
   .mx-img { position: relative; aspect-ratio: 1; background: #f3f3f3; overflow: hidden; display: block; }
-  .mx-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s, transform .5s; }
+  .mx-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 300ms ease, scale 500ms var(--ease-out); }
   .mx-alt { opacity: 0; }
-  .mx-card:hover .mx-alt { opacity: 1; }
-  .mx-card:hover .mx-img img { transform: scale(1.04); }
-  .mx-sale { position: absolute; top: 10px; left: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; text-transform: uppercase; letter-spacing: .06em; }
-  .mx-quick { position: absolute; inset: auto 0 0 0; text-align: center; padding: 10px; background: rgba(0,0,0,0.82); font-weight: 600; font-size: 14px; transform: translateY(100%); transition: transform .25s; }
-  .mx-card:hover .mx-quick, .mx-card:focus-visible .mx-quick { transform: none; }
+  .mx-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 200ms ease;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(192, 57, 43, 0.38), transparent 55%); mix-blend-mode: multiply; }
+  @media (hover: hover) and (pointer: fine) {
+    .mx-card:hover { border-color: var(--red); }
+    .mx-card:hover .mx-alt { opacity: 1; }
+    .mx-card:hover .mx-img img { scale: 1.04; }
+    .mx-card:hover .mx-glow { opacity: 1; }
+    .mx-card:hover .mx-quick { transform: none; }
+  }
+  .mx-card:focus-visible { border-color: var(--red); }
+  .mx-card:focus-visible .mx-quick { transform: none; }
+  /* Arrival wave: translate/opacity only, so it never fights the hover tilt on transform. */
+  .mx-pre:not(.mx-in) { opacity: 0; }
+  .mx-in { animation: mx-rise 600ms var(--ease-out) var(--d, 0ms) backwards; }
+  @keyframes mx-rise { from { opacity: 0; translate: 0 28px; } }
+  .mx-sale { position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; text-transform: uppercase; letter-spacing: .06em; }
+  .mx-quick { position: absolute; inset: auto 0 0 0; z-index: 1; text-align: center; padding: 10px; background: rgba(0,0,0,0.82); font-weight: 600; font-size: 14px; transform: translateY(100%); transition: transform 200ms var(--ease-out); }
+
+  /* Product belt under the hero: constant motion, so linear. Pauses on hover; still for reduced motion. */
+  .mx-belt { display: flex; flex-direction: column; gap: 12px; margin-top: clamp(24px, 4vw, 40px); overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .mx-belt-row { display: flex; width: max-content; animation: mx-belt 70s linear infinite; }
+  .mx-belt-row.r1 { animation-duration: 85s; animation-direction: reverse; }
+  .mx-belt:hover .mx-belt-row { animation-play-state: paused; }
+  .mx-belt-set { display: flex; gap: 12px; padding-right: 12px; }
+  .mx-belt img { width: clamp(96px, 11vw, 150px); height: auto; aspect-ratio: 1; object-fit: cover; background: #f3f3f3; border: 1px solid var(--line); transition: opacity 400ms ease; }
+  @media (scripting: enabled) { .mx-belt img:not(.ok) { opacity: 0; } }
+  @keyframes mx-belt { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .mx-belt-row { animation: none; } }
+
+  /* View transitions: filtering/sorting glides cards (on-screen movement → ease-in-out); quick view morphs the photo. */
+  :global(html[data-mx-vt='grid'])::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: var(--ease-in-out); }
+  :global(html[data-mx-vt='grid'])::view-transition-old(*), :global(html[data-mx-vt='grid'])::view-transition-new(*) { animation-duration: 200ms; }
+  :global(html[data-mx-vt='qv'])::view-transition-group(mx-photo) { animation-duration: 380ms; animation-timing-function: var(--ease-drawer); }
+  :global(html[data-mx-vt='qv'])::view-transition-old(root), :global(html[data-mx-vt='qv'])::view-transition-new(root) { animation-duration: 240ms; }
+  :global(html[data-mx-vt]) .mx-dialog[open] { animation: none; }
+  .mx-swap { animation: mx-swap 220ms var(--ease-out); }
+  @keyframes mx-swap { from { opacity: 0.35; filter: blur(6px); } }
   .mx-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
   .mx-name { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.1; }
   .mx-opts { display: flex; align-items: center; gap: 12px; }
@@ -254,8 +380,10 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
 
   .mx-dialog { width: min(1040px, calc(100vw - 24px)); max-height: calc(100vh - 32px); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); padding: 0; }
   .mx-dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
-  .mx-dialog[open] { animation: mx-in .2s ease-out; }
-  @keyframes mx-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+  .mx-dialog[open] { animation: mx-dlg-in 250ms var(--ease-out); }
+  .mx-dialog[open]::backdrop { animation: mx-fade 250ms var(--ease-out); }
+  @keyframes mx-dlg-in { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes mx-fade { from { opacity: 0; } }
   .mx-close { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; font-size: 28px; line-height: 1; width: 40px; height: 40px; display: grid; place-items: center; background: rgba(0,0,0,0.6); z-index: 2; }
   .mx-close:hover { color: var(--red-text); }
   .mx-dlg { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
@@ -274,9 +402,10 @@ const data = items.map((i) => ({ ...i, catLabel: CATS[i.cat], note: i.cat === 'c
   .mx-spec { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
   .mx-pick { display: flex; flex-direction: column; gap: 8px; }
   :global(.mx-pick-row) { display: flex; flex-wrap: wrap; gap: 8px; }
-  :global(.mx-sw) { all: unset; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); outline: 2px solid transparent; outline-offset: 2px; }
+  :global(.mx-sw) { all: unset; cursor: pointer; transition: scale 160ms var(--ease-out), outline-color 150ms ease; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); outline: 2px solid transparent; outline-offset: 2px; }
+  :global(.mx-sw:active), :global(.mx-sz:active), .mx-f:active { scale: 0.97; }
   :global(.mx-sw[aria-pressed='true']) { outline-color: var(--red); }
-  :global(.mx-sz) { all: unset; cursor: pointer; min-width: 40px; text-align: center; padding: 6px 10px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; }
+  :global(.mx-sz) { all: unset; cursor: pointer; transition: scale 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease; min-width: 40px; text-align: center; padding: 6px 10px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; }
   :global(.mx-sz[aria-pressed='true']) { border-color: var(--red); background: var(--red); }
   :global(.mx-sw:focus-visible), :global(.mx-sz:focus-visible), :global(.mx-thumbs button:focus-visible) { outline: 2px solid var(--red-text); outline-offset: 2px; }
   #mx-buy { align-self: flex-start; }
