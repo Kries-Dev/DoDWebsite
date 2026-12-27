@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import merch from '../data/merch.json';
+
+type Item = (typeof merch.items)[number];
+const usd = (n: number) => `$${n.toFixed(2)}`;
+const SWATCH: Record<string, string> = { Black: '#111', Navy: '#1f2a44', Purple: '#5b2d8c', 'Dark Chocolate': '#3b2a22', Forest: '#22412f', Maroon: '#5c1a24', 'True Royal': '#1f4fa0', White: '#f2f2f2' };
+const groups = [
+  { id: 'apparel', title: 'Apparel', note: 'Printed and shipped by Fourthwall.' },
+  { id: 'home', title: 'Home & desk', note: 'Printed and shipped by Fourthwall.' },
+  { id: 'craft', title: 'Handcrafted by BabaYaga', note: 'Made to order and shipped directly by the maker. Prices exclude shipping, which costs €15–28 depending on where you live.' },
+].map((g) => ({ ...g, items: merch.items.filter((i) => i.cat === g.id) as Item[] }));
+const custom = merch.items.find((i) => i.cat === 'custom') as Item | undefined;
+const count = merch.items.filter((i) => i.cat !== 'custom').length;
+---
+<Base title="Merch" description="Official Deities of Death merch: shirts, hoodies, mugs, mousepads and handcrafted figurines. Prices in USD, checkout on Fourthwall.">
+  <section class="page-hero">
+    <div class="wrap stack">
+      <span class="eyebrow">Official DoD gear</span>
+      <h1 class="display-l">Merch</h1>
+      <p class="lead">Wear the reaper. Shirts, hoodies, desk gear and handmade figurines from the clan, made with BlueHorizon. Pick what you like here and check out on Fourthwall.</p>
+      <nav class="mx-jump" aria-label="Categories">
+        {groups.map((g) => <a class="chip" href={`#${g.id}`}>{g.title} <span class="muted">{g.items.length}</span></a>)}
+        {custom && <a class="chip" href="#custom">Your own shirt</a>}
+      </nav>
+    </div>
+  </section>
+
+  {groups.map((g) => (
+    <section class="section mx-group" id={g.id}>
+      <div class="wrap stack" style="--gap:24px">
+        <div class="head-row">
+          <h2 class="h2">{g.title}</h2>
+          <span class="muted small">{g.note}</span>
+        </div>
+        <div class="mx-grid">
+          {g.items.map((p) => (
+            <a class="mx-card" href={p.url} rel="noopener" target="_blank">
+              <span class="mx-img">
+                <img src={p.img} alt={p.name} width="600" height="600" loading="lazy" />
+                {p.imgs[1] && p.imgs[1] !== p.img && <img class="mx-alt" src={p.imgs[1]} alt="" width="600" height="600" loading="lazy" />}
+              </span>
+              <span class="mx-body">
+                <span class="mx-name">{p.name}</span>
+                <span class="mx-text muted">{p.text}</span>
+                {p.specs.length > 0 && <span class="mx-specs">{p.specs.map((s) => <span>{s}</span>)}</span>}
+                {(p.colors.length > 1 || p.sizes.length > 1) && (
+                  <span class="mx-opts">
+                    {p.colors.length > 1 && <span class="mx-swatches" aria-label={`Colours: ${p.colors.join(', ')}`}>{p.colors.map((c) => <i style={`background:${SWATCH[c] ?? '#777'}`} title={c} />)}</span>}
+                    {p.sizes.length > 1 && <span class="tiny">{p.sizes[0]}–{p.sizes[p.sizes.length - 1]}</span>}
+                  </span>
+                )}
+                <span class="mx-foot">
+                  <span class="mx-price">{p.from && <small>From </small>}{p.was && <s>{usd(p.was)}</s>}{usd(p.price)}</span>
+                  <span class="btn primary sm">Buy</span>
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {custom && (
+    <section class="section" id="custom">
+      <div class="wrap">
+        <div class="mx-custom">
+          <img src={custom.img} alt="Example of a custom DoD Executive Gamer T" width="600" height="600" loading="lazy" />
+          <div class="stack" style="--gap:16px">
+            <span class="eyebrow">Members</span>
+            <h2 class="h2">Your own DoD shirt</h2>
+            <p class="lead">Want a shirt with your own name and style, like the DoD Executive Gamer T? Send a DM on Discord. We design it with you and put it in the shop for you to buy once you approve it.</p>
+            <p class="muted">Example price: {usd(custom.price)}</p>
+            <div class="btns">
+              <a class="btn primary" href={site.discord} rel="noopener">Ask on Discord</a>
+              <a class="btn" href={custom.url} rel="noopener" target="_blank">See the example</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <div class="card mx-checkout">
+        <div class="stack" style="--gap:8px">
+          <span class="card-title">Checkout on Fourthwall</span>
+          <p class="muted">All {count} products are sold through our Fourthwall shop. Prices here are in US dollars; Fourthwall also lets you pay in other currencies, including euros. Pay with card or PayPal.</p>
+        </div>
+        <a class="btn primary" href={merch.shop} rel="noopener" target="_blank">Go to the shop</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .mx-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mx-jump .chip { text-decoration: none; }
+  .mx-jump .chip:hover { border-color: var(--red); }
+  .mx-group { scroll-margin-top: 80px; }
+  .mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+  .mx-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s, transform .2s; }
+  .mx-card:hover { border-color: var(--red); transform: translateY(-2px); }
+  .mx-img { position: relative; aspect-ratio: 1; background: #f3f3f3; overflow: hidden; display: block; }
+  .mx-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s, transform .4s; }
+  .mx-alt { opacity: 0; }
+  .mx-card:hover .mx-alt { opacity: 1; }
+  .mx-card:hover .mx-img img:first-child { transform: scale(1.03); }
+  .mx-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
+  .mx-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .mx-text { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .mx-specs { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--dim); }
+  .mx-opts { display: flex; align-items: center; gap: 12px; }
+  .mx-swatches { display: flex; gap: 6px; }
+  .mx-swatches i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-strong); }
+  .mx-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; }
+  .mx-price { font-family: var(--font-display); font-weight: 700; font-size: 26px; }
+  .mx-price s { font-size: 16px; font-weight: 500; color: var(--dim); margin-right: 6px; }
+  .mx-price small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .mx-custom { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; border: 1px solid var(--line); background: var(--surface); padding: clamp(20px, 4vw, 40px); }
+  .mx-custom img { width: 100%; height: auto; background: #f3f3f3; }
+  .mx-custom p { margin: 0; }
+  .mx-checkout { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+  .mx-checkout p { margin: 0; }
+  .mx-checkout .btn { white-space: nowrap; flex: none; }
+  @media (max-width: 760px) { .mx-custom { grid-template-columns: 1fr; } .mx-checkout { flex-direction: column; align-items: flex-start; } }
+</style>
