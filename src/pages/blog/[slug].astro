@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+import { render } from 'astro:content';
+import { getPosts, postDate, readMinutes, type Post } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { post, newer, older } = Astro.props as { post: Post; newer?: Post; older?: Post };
+const { Content } = await render(post);
+const d = post.data;
+const byBot = /reaperbot/i.test(d.author);
+---
+<Base title={d.title} description={d.summary}>
+  <article>
+    <section class="page-hero">
+      <div class="wrap stack bp-head">
+        <nav aria-label="Breadcrumb" class="crumbs"><a href="/blog/">Blog</a> / {postDate(d.date)}</nav>
+        <span class="eyebrow">{postDate(d.date)} · {readMinutes(post.body)} min read</span>
+        <h1 class="display-l">{d.title}</h1>
+        <p class="lead">{d.summary}</p>
+        <div class="bp-meta">
+          <span>By <b>{d.author}</b></span>
+          {d.tags.map((t) => <span class="chip">{t}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap bp-body">
+        {d.cover && <img class="bp-cover" src={d.cover} alt={d.coverAlt} loading="eager" />}
+        <div class="prose bp-prose"><Content /></div>
+        {byBot && <p class="bp-note tiny">Written by Reaperbot, the DoD Discord bot, and checked by a DoD admin before publishing.</p>}
+        <nav class="bp-nav" aria-label="More posts">
+          {older ? <a class="card bp-link" href={`/blog/${older.id}/`}><span class="tiny">← Older</span><span class="card-title">{older.data.title}</span></a> : <span />}
+          {newer ? <a class="card bp-link bp-next" href={`/blog/${newer.id}/`}><span class="tiny">Newer →</span><span class="card-title">{newer.data.title}</span></a> : <span />}
+        </nav>
+        <div class="btns"><a class="btn" href="/blog/">All posts</a><a class="btn" href={site.discord} rel="noopener">Join the Discord</a></div>
+      </div>
+    </section>
+  </article>
+</Base>
+<style>
+  .bp-head { max-width: 860px; }
+  .bp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
+  .bp-meta b { color: var(--text); }
+  .bp-body { display: flex; flex-direction: column; gap: 32px; max-width: 860px; }
+  .bp-cover { width: 100%; height: auto; max-height: 520px; object-fit: contain; background: #0c0c0c; border: 1px solid var(--line); }
+  .bp-prose { max-width: 70ch; }
+  .bp-prose :global(h2) { margin: 16px 0 0; }
+  .bp-prose :global(h3) { font-size: 24px; margin: 8px 0 0; color: var(--text); }
+  .bp-prose :global(p), .bp-prose :global(ul), .bp-prose :global(ol) { margin: 0; }
+  .bp-prose :global(li + li) { margin-top: 6px; }
+  .bp-prose :global(a) { color: var(--red-text); }
+  .bp-prose :global(img) { max-width: 100%; height: auto; border: 1px solid var(--line); }
+  .bp-prose :global(blockquote) { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--red); color: var(--muted); }
+  .bp-prose :global(table) { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .bp-prose :global(th), .bp-prose :global(td) { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .bp-note { border-top: 1px solid var(--line); padding-top: 16px; color: var(--dim); }
+  .bp-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .bp-link { text-decoration: none; gap: 6px; }
+  .bp-next { text-align: right; }
+  @media (max-width: 640px) { .bp-nav { grid-template-columns: 1fr; } .bp-next { text-align: left; } }
+</style>

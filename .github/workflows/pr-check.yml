@@ -1,0 +1,33 @@
+name: Check pull request
+
+# Builds the site for every pull request (for example a Reaperbot blog post),
+# so a post with missing fields or broken Markdown shows a red check before anyone merges it.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the build-order library
+        uses: actions/checkout@v4
+        with:
+          repository: Kries-Dev/BuildOrders
+          path: vendor/BuildOrders
+          sparse-checkout: |
+            Build Orders
+            assets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sync-build-orders.mjs vendor/BuildOrders
+      - run: npm run build
+        env:
+          SITE_BASE: /DoDWebsite/
