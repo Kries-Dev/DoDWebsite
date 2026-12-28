@@ -1,16 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import site from '../../data/site.json';
-import { getPosts, postDate, readMinutes } from '../../lib/blog';
+import { getPosts, postDate, readMinutes, displayAuthor, coverOf } from '../../lib/blog';
 const posts = await getPosts();
 const [lead, ...rest] = posts;
 ---
-<Base title="Blog" description="News from Deities of Death: weekly recaps by Reaperbot, event reports and clan updates.">
+<Base title="Blog" description="News from Deities of Death: weekly recaps, event reports and clan updates.">
   <section class="page-hero">
     <div class="wrap stack">
       <span class="eyebrow">News from the clan</span>
       <h1 class="display-l">Blog</h1>
-      <p class="lead">What happened in DoD: weekly recaps written by Reaperbot and checked by our admins, event reports and clan news.</p>
+      <p class="lead">What happened in DoD: weekly recaps, event reports and clan news.</p>
     </div>
   </section>
 
@@ -19,12 +19,12 @@ const [lead, ...rest] = posts;
       {!lead && <div class="card"><p class="muted">No posts yet. <a href={site.discord} rel="noopener">Join the Discord</a> in the meantime.</p></div>}
       {lead && (
         <a class="bl-lead" href={`/blog/${lead.id}/`}>
-          {lead.data.cover && <span class="bl-cover"><img src={lead.data.cover} alt={lead.data.coverAlt} loading="eager" /></span>}
+          <span class={`bl-cover${lead.data.cover ? '' : ' is-reaper'}`}><img src={coverOf(lead.data.cover)} alt={lead.data.coverAlt} loading="eager" /></span>
           <span class="bl-lead-body stack" style="--gap:14px">
             <span class="tiny">Latest · {postDate(lead.data.date)} · {readMinutes(lead.body)} min read</span>
             <span class="display-l bl-lead-title">{lead.data.title}</span>
             <span class="lead">{lead.data.summary}</span>
-            <span class="bl-meta">By {lead.data.author}{lead.data.tags.length > 0 && <> · {lead.data.tags.map((t) => <span class="chip">{t}</span>)}</>}</span>
+            <span class="bl-meta">By {displayAuthor(lead.data.author)}{lead.data.tags.length > 0 && <> · {lead.data.tags.map((t) => <span class="chip">{t}</span>)}</>}</span>
             <span class="bl-more">Read the post →</span>
           </span>
         </a>
@@ -35,9 +35,9 @@ const [lead, ...rest] = posts;
           <div class="bl-grid">
             {rest.map((p) => (
               <a class="bl-card" href={`/blog/${p.id}/`}>
-                {p.data.cover && <span class="bl-thumb"><img src={p.data.cover} alt={p.data.coverAlt} loading="lazy" /></span>}
+                <span class={`bl-thumb${p.data.cover ? '' : ' is-reaper'}`}><img src={coverOf(p.data.cover)} alt={p.data.coverAlt} loading="lazy" /></span>
                 <span class="bl-card-body">
-                  <span class="tiny">{postDate(p.data.date)} · {p.data.author}</span>
+                  <span class="tiny">{postDate(p.data.date)} · {displayAuthor(p.data.author)}</span>
                   <span class="card-title">{p.data.title}</span>
                   <span class="muted">{p.data.summary}</span>
                 </span>
@@ -52,7 +52,6 @@ const [lead, ...rest] = posts;
 <style>
   .bl-lead { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); border: 1px solid var(--line); background: var(--surface); text-decoration: none; transition: border-color .2s; }
   .bl-lead:hover { border-color: var(--red); }
-  .bl-lead:not(:has(.bl-cover)) { grid-template-columns: 1fr; }
   .bl-cover { display: block; background: #0c0c0c; aspect-ratio: 16 / 10; overflow: hidden; border-right: 1px solid var(--line); }
   .bl-cover img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .4s var(--ease-out); }
   @media (hover: hover) { .bl-lead:hover .bl-cover img, .bl-card:hover .bl-thumb img { transform: scale(1.03); } }
@@ -65,6 +64,8 @@ const [lead, ...rest] = posts;
   .bl-card:hover { border-color: var(--red); }
   .bl-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--line); background: #0c0c0c; }
   .bl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s var(--ease-out); }
+  .is-reaper { background: radial-gradient(ellipse at 50% 60%, rgba(192, 57, 43, 0.3), transparent 65%), #0a0a0a; }
+  .bl-cover.is-reaper img, .bl-thumb.is-reaper img { object-fit: contain; padding: 6% 0; }
   .bl-card-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; }
   @media (max-width: 860px) { .bl-lead { grid-template-columns: 1fr; } .bl-cover { border-right: 0; border-bottom: 1px solid var(--line); } }
 </style>

@@ -2,7 +2,7 @@
 title: "Week 53: Mythic Clan League Season 2 Sign-Ups Open and New Lieutenants"
 date: 2026-12-28
 summary: "A bumper week in Deities of Death with MCL Season 2 sign-ups officially opening, fresh promotions for Jeth and Cleb, and four new recruits joining the clan."
-author: "Reaperbot"
+author: "Deities of Death"
 tags: ["recap", "mcl", "aom", "tournaments", "clan"]
 ---
 

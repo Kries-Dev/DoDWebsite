@@ -1,18 +1,16 @@
 ---
 title: Welcome to the DoD blog
 date: 2026-12-28
-summary: News from the clan in one place. Starting in January, Reaperbot writes a weekly recap of what happened on our Discord and in our games.
-author: DoD admins
-tags: [news, reaperbot]
-cover: /hidden-cup/crest-640.webp
-coverAlt: AoM Hidden Cup crest
+summary: News from the clan in one place. Every week we post a recap of what happened on our Discord and in our games.
+author: Deities of Death
+tags: [news]
 ---
 
 Deities of Death now has a blog. This is where you'll find what happened in the clan: matches, events, new members and the moments worth remembering.
 
-## Weekly recaps by Reaperbot
+## Weekly recaps
 
-Reaperbot, our own Discord bot, will write a short recap of the week. Before anything is published, a DoD admin reads it and approves it, so what you read here has been checked by a person.
+Every week we'll post a short recap of the week in DoD: results, events, new faces in the clan and what's coming up next.
 
 ## Coming up
 
