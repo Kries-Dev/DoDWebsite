@@ -15,23 +15,12 @@ const counts = Object.fromEntries(Object.keys(CATS).map((c) => [c, items.filter(
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
 const data = items.map((i) => ({ ...i, img: B + i.img, imgs: i.imgs.map((u) => B + u), catLabel: CATS[i.cat], note: i.cat === 'craft' ? CRAFT_NOTE : 'Printed and shipped by Fourthwall.', swatches: i.colors.map((c) => SWATCH[c] ?? '#777') }));
 ---
-<Base title="Merch" description="Official Deities of Death merch: shirts, hoodies, mugs, mousepads and handcrafted figurines. Prices in USD, checkout on Fourthwall.">
+<Base title="Shop" description="Official Deities of Death Esports merch: shirts, hoodies, mugs, mousepads and handcrafted figurines. Prices in USD, checkout on Fourthwall.">
   <section class="page-hero">
     <div class="wrap stack">
       <span class="eyebrow">Official DoD gear</span>
-      <h1 class="display-l">Merch</h1>
-      <p class="lead">Wear the reaper. Shirts, hoodies, desk gear and handmade figurines from the clan, made with BlueHorizon. Pick what you like here and check out on Fourthwall.</p>
-    </div>
-    <div class="mx-belt" aria-hidden="true">
-      {[0, 1].map((row) => (
-        <div class={`mx-belt-row r${row}`}>
-          {[0, 1].map(() => (
-            <div class="mx-belt-set">
-              {data.filter((_, k) => k % 2 === row).map((p) => <img src={`${p.img}-600.webp`} alt="" width="200" height="200" loading="eager" decoding="async" onload="this.classList.add('ok')" />)}
-            </div>
-          ))}
-        </div>
-      ))}
+      <h1 class="display-l">Shop</h1>
+      <p class="lead">Wear the reaper. Shirts, hoodies, desk gear and handmade figurines from DoD, made with BlueHorizon. Pick what you like here and check out on Fourthwall.</p>
     </div>
   </section>
 
@@ -349,17 +338,7 @@ const data = items.map((i) => ({ ...i, img: B + i.img, imgs: i.imgs.map((u) => B
   .mx-sale { position: absolute; top: 10px; left: 10px; z-index: 1; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; text-transform: uppercase; letter-spacing: .06em; }
   .mx-quick { position: absolute; inset: auto 0 0 0; z-index: 1; text-align: center; padding: 10px; background: rgba(0,0,0,0.82); font-weight: 600; font-size: 14px; transform: translateY(100%); transition: transform 200ms var(--ease-out); }
 
-  /* Product belt under the hero: constant motion, so linear. Pauses on hover; still for reduced motion. */
-  .mx-belt { display: flex; flex-direction: column; gap: 12px; margin-top: clamp(24px, 4vw, 40px); overflow: hidden;
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .mx-belt-row { display: flex; width: max-content; animation: mx-belt 70s linear infinite; }
-  .mx-belt-row.r1 { animation-duration: 85s; animation-direction: reverse; }
-  .mx-belt:hover .mx-belt-row { animation-play-state: paused; }
-  .mx-belt-set { display: flex; gap: 12px; padding-right: 12px; }
-  .mx-belt img { width: clamp(96px, 11vw, 150px); height: auto; aspect-ratio: 1; object-fit: cover; background: #f3f3f3; border: 1px solid var(--line); transition: opacity 400ms ease; }
-  @media (scripting: enabled) { .mx-belt img:not(.ok) { opacity: 0; } }
-  @keyframes mx-belt { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .mx-belt-row { animation: none; } }
 
   /* View transitions: filtering/sorting glides cards (on-screen movement → ease-in-out); quick view morphs the photo. */
   :global(html[data-mx-vt='grid'])::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: var(--ease-in-out); }

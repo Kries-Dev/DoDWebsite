@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
+import ProjectTabs from '../components/ProjectTabs.astro';
 const play = 'https://fighter.thedodclan.com';
 const modes = [
   { n: '01', title: 'Stage mode', art: 'fort', text: 'Fight your way through wave after wave of enemies and their bosses, alone, with a friend on the same keyboard or online.' },
@@ -12,6 +13,7 @@ const modes = [
 ];
 ---
 <Base title="DoD Fighter" description="DoD Fighter: play as a DoD member in a hand-drawn 2.5D brawler. Stage mode, 1 vs 1, team games, online play and a ranked ladder.">
+  <ProjectTabs current="fighter" />
   <section class="fx-hero">
     <img class="fx-hero-bg" src="/fighter/street.webp" alt="" width="2769" height="900" />
     <div class="wrap fx-hero-inner">

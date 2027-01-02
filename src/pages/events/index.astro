@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import EventRow from '../../components/EventRow.astro';
 import PastEventRow from '../../components/PastEventRow.astro';
+import Video from '../../components/Video.astro';
 import site from '../../data/site.json';
+import media from '../../data/media.json';
 import { upcoming, pastEvents, pastByYear } from '../../lib/events';
 const firstYear = pastEvents[pastEvents.length - 1]?.sort.slice(0, 4);
 
@@ -13,6 +15,14 @@ const ffaNext = upcoming.filter((e) => isFfa(`${e.title} ${e.tagline ?? ''}`));
 const ffaSince = ffaPast[ffaPast.length - 1]?.sort.slice(0, 4);
 
 const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
+
+// Mythic Clan League (was its own page at /competitions/mcl/)
+const s1 = {
+  ranking: ['CBB A', 'UCA', 'KeeN', 'DoD A'],
+  awards: [{ label: 'Most creative clan', value: 'KanT A' }, { label: 'Most sportsmanlike clan', value: 'KeeN' }],
+  playlist: 'https://www.youtube.com/playlist?list=PLAUc0mudvq1MY98Lt8Z6JcIAhxil9impk',
+  liquipedia: 'https://liquipedia.net/ageofempires/Mythic_Clan_League/1',
+};
 ---
 <Base title="Events" description={`Deities of Death events: the Mythic Clan League, open FFAs, the AoM Hidden Cup and ${pastEvents.length} tournaments since ${firstYear}.`}>
   <section class="page-hero">
@@ -25,6 +35,9 @@ const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
       <div class="tabs ev-tabs" role="tablist" aria-label="Event type">
         <button class="tab" role="tab" id="tab-all" aria-controls="panel-all" aria-selected="true" data-hash="all">
           All events <span class="tab-tag">{pastEvents.length + upcoming.length}</span>
+        </button>
+        <button class="tab" role="tab" id="tab-mcl" aria-controls="panel-mcl" aria-selected="false" tabindex="-1" data-hash="mcl">
+          MCL <span class="tab-tag on">Season II</span>
         </button>
         <button class="tab" role="tab" id="tab-ffa" aria-controls="panel-ffa" aria-selected="false" tabindex="-1" data-hash="ffa">
           FFA <span class="tab-tag">{ffaPast.length} editions</span>
@@ -60,6 +73,101 @@ const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
             ))}
           </div>
         </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mythic Clan League -->
+  <div id="panel-mcl" role="tabpanel" aria-labelledby="tab-mcl" tabindex="0" hidden>
+  <section class="section mcl-top">
+      <div class="wrap mcl-hero">
+        <div class="stack">
+          <span class="eyebrow plain">Age of Mythology: Retold · 3v3</span>
+          <h2 class="display-l">Mythic Clan League</h2>
+          <p class="lead">The premier clan team-game league in Age of Mythology: Retold, hosted by DoD.</p>
+        </div>
+        <img class="mcl-logo" src="/mcl/mcl-logo-640.webp" alt="Mythic Clan League logo" width="640" height="672" />
+      </div>
+      <div class="wrap">
+        <dl class="facts" style="margin:0">
+          <div class="fact"><dt>Format</dt><dd>Multi-clan 3v3</dd></div>
+          <div class="fact"><dt>Structure</dt><dd>Round robin → double elimination</dd></div>
+          <div class="fact"><dt>Season I</dt><dd>6 Apr – 10 Jul 2026</dd></div>
+          <div class="fact"><dt>Season II</dt><dd>Date to be announced</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" data-tabs>
+      <div class="wrap stack" style="--gap:32px">
+        <div class="tabs" role="tablist" aria-label="Season">
+          <button class="tab" role="tab" id="tab-s1" aria-controls="panel-s1" aria-selected="true" data-hash="season-1">Season I <span class="tab-tag">Finished</span></button>
+          <button class="tab" role="tab" id="tab-s2" aria-controls="panel-s2" aria-selected="false" tabindex="-1" data-hash="season-2">Season II <span class="tab-tag on">Upcoming</span></button>
+        </div>
+
+        <div id="panel-s1" role="tabpanel" aria-labelledby="tab-s1" tabindex="0" class="stack" style="--gap:32px">
+          <div class="s1-summary">
+            <div class="podium">
+              <span class="tiny">Final ranking</span>
+              <ol>
+                {s1.ranking.map((team, i) => <li><span class="place">{i + 1}</span><span class="team">{team}</span></li>)}
+              </ol>
+            </div>
+            <dl class="s1-facts">
+              <div><dt class="tiny">Teams</dt><dd>25 from 15 clans</dd></div>
+              <div><dt class="tiny">Games played</dt><dd>82 in three months</dd></div>
+              <div><dt class="tiny">Prize pool</dt><dd>€1,000</dd></div>
+              {s1.awards.map((a) => <div><dt class="tiny">{a.label}</dt><dd>{a.value}</dd></div>)}
+            </dl>
+          </div>
+          <div class="head-row">
+            <h2 class="h2">Bracket and standings</h2>
+            <span class="btns" style="gap:20px">
+              <a class="link-arrow" href={s1.playlist} rel="noopener">Watch every game</a>
+              <a class="link-arrow" href={s1.liquipedia} rel="noopener">Liquipedia</a>
+              <a class="link-arrow" href={site.mclBracket} rel="noopener">Open full screen</a>
+            </span>
+          </div>
+          <div class="embed">
+            <iframe data-autoheight src={site.mclBracket} title="Mythic Clan League Season I bracket and standings" loading="lazy"></iframe>
+          </div>
+          <p class="tiny">Live from the MCL bracket tool. Group scoring 3 / 2 / 1 / −1 points; ties broken head-to-head.</p>
+        </div>
+
+        <div id="panel-s2" role="tabpanel" aria-labelledby="tab-s2" tabindex="0" hidden>
+          <div class="s2">
+            <img src="/mcl/mcl-logo-640.webp" alt="" width="320" height="336" loading="lazy" />
+            <div class="stack" style="--gap:16px">
+              <span class="eyebrow">Season II</span>
+              <h2 class="display-l">Coming soon</h2>
+              <p class="lead">The Mythic Clan League returns. Format, dates and the prize pool are announced on Discord first, and the bracket and standings will appear here once the season starts.</p>
+              <div class="btns">
+                <a class="btn primary" href={site.discord} rel="noopener">Enter your clan</a>
+                <a class="btn liquipedia" href={site.mclLiquipedia} rel="noopener">Liquipedia</a>
+                <a class="btn primary" href={site.donate} rel="noopener">Donate to the MCL</a>
+                <a class="btn" href="/events/mcl-season-2/">Event page</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mcl-podcast">
+      <div class="wrap stack" style="--gap:24px">
+        <h2 class="h2">MCL podcast</h2>
+        <div class="grid" style="--min:320px">
+          {media.podcast.map((v, i) => <Video id={v.id} title={v.title} label={String(i + 1).padStart(2, '0')} />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <a class="card enter" href={site.discord} rel="noopener">
+          <span class="card-title">Enter your clan</span>
+          <span class="muted">Season sign-ups open on Discord first.</span>
+        </a>
       </div>
     </section>
   </div>
@@ -112,10 +220,11 @@ const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
           <div class="stack" style="--gap:16px">
             <span class="eyebrow">Age of Mythology: Retold · Tournament</span>
             <h2 class="display-l">AoM Hidden Cup</h2>
-            <p class="lead">Nobody knows who they're playing. Every player competes under a Hidden Identity, so every match is decided by play, not by reputation.</p>
+            <p class="lead">Nobody knows who they're playing. Every player competes under a hidden identity, so every match is decided by play, not by reputation.</p>
             <p class="muted">We're moving into the next phase. Players and streamers have their Discord roles, and everything from here on runs through the AoM Hidden Cup category on our Discord.</p>
             <div class="btns">
               <a class="btn primary" href={site.discord} rel="noopener">Follow it on Discord</a>
+              <a class="btn primary" href={site.donate} rel="noopener">Donate to the Hidden Cup</a>
               <a class="btn" href="/events/aom-hidden-cup/">Event page</a>
             </div>
           </div>
@@ -132,8 +241,8 @@ const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
           <div class="hc-identity">
             <img src="/hidden-cup/crest-240.webp" alt="" width="240" height="239" loading="lazy" />
             <div class="prose">
-              <p>Each player gets a personal invite with instructions for their Hidden Identity, including a dedicated Discord account and Steam account to play under. Behind the hood, you could be facing anyone.</p>
-              <p>Only the four main admins know who is behind each identity: {admins.map((a, i) => <><b>{a}</b>{i < admins.length - 2 ? ', ' : i === admins.length - 2 ? ' and ' : ''}</>)}.</p>
+              <p>Each player gets a personal invite with instructions for their hidden identity, including a dedicated Discord account and Steam account to play under. Behind the hood, you could be facing anyone.</p>
+              <p>Only the four tournament hosts know who is behind each identity: {admins.map((a, i) => <><b>{a}</b>{i < admins.length - 2 ? ', ' : i === admins.length - 2 ? ' and ' : ''}</>)}.</p>
             </div>
           </div>
         </div>
@@ -145,8 +254,8 @@ const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
               <span class="tiny">Players</span>
               <span class="card-title">Set up your identity</span>
               <ul class="muted">
-                <li>Check your personal invite or DM for your Hidden Identity instructions, including the dedicated Discord and Steam account.</li>
-                <li>Send a screenshot of your ping / server status to the main admins.</li>
+                <li>Check your personal invite or DM for your hidden identity instructions, including the dedicated Discord and Steam account.</li>
+                <li>Send a screenshot of your ping / server status to the tournament hosts.</li>
               </ul>
             </div>
             <div class="card hc-card">
@@ -234,4 +343,61 @@ const admins = ['[DoD]Godschalk', '[DoD]J4Jc3', '[DoD]Kries', 'Kostamudic'];
     .hc-identity { grid-template-columns: 96px minmax(0, 1fr); gap: 20px; }
   }
   @media (max-width: 720px) { .year { grid-template-columns: 1fr; gap: 8px; } .year-label { position: static; font-size: 26px; padding-top: 0; } }
+
+  .mcl-top { padding-bottom: 0; }
+  .mcl-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; padding-bottom: 32px; }
+  .mcl-hero .stack { padding-bottom: 0; }
+  .mcl-logo { width: clamp(140px, 18vw, 240px); height: auto; filter: drop-shadow(0 16px 40px rgba(0,0,0,0.6)); }
+  @media (max-width: 640px) { .mcl-hero { grid-template-columns: 1fr; } .mcl-logo { order: -1; width: 140px; } }
+
+  .s1-summary { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .podium { background: var(--surface); border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .podium ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .podium li { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .podium li:last-child { border-bottom: 0; }
+  .place { font-family: var(--font-display); font-weight: 700; font-size: 28px; width: 32px; color: var(--muted); }
+  .podium li:first-child .place { color: var(--red-text); }
+  .team { font-family: var(--font-display); font-weight: 700; font-size: 26px; }
+  .podium li:first-child .team { font-size: 32px; }
+  .s1-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border: 1px solid var(--line); }
+  .s1-facts div { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .s1-facts dd { margin: 4px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.15; }
+
+  .s2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--line);
+    background: radial-gradient(70% 90% at 15% 50%, rgba(192, 57, 43, 0.14), transparent 70%), var(--surface); }
+  .s2 img { width: clamp(160px, 22vw, 300px); height: auto; filter: drop-shadow(0 16px 40px rgba(0,0,0,0.6)); }
+  @media (max-width: 720px) { .s2 { grid-template-columns: 1fr; } }
+  .enter { max-width: 420px; }
 </style>
+
+<script>
+  // The bracket tool lives on the same site (kries-dev.github.io), so the frame can grow to the bracket's full height:
+  // no scrollbar inside the frame. If it can't be read, the frame keeps its CSS height.
+  function fit(frame: HTMLIFrameElement) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.body) return;
+      // Measure where the content ends, not the document height: the bracket page stretches to fill its frame,
+      // so its own height would keep growing with the frame.
+      const set = () => {
+        const bottom = Math.max(0, ...[...doc.body.children].map((el) => {
+          const r = el.getBoundingClientRect();
+          return r.height ? r.bottom + parseFloat(getComputedStyle(el).marginBottom || '0') : 0;
+        }));
+        const h = Math.ceil(bottom + (doc.defaultView?.scrollY ?? 0)) + 24;
+        if (h > 200 && Math.abs(h - frame.offsetHeight) > 2) frame.style.height = `${h}px`;
+      };
+      set();
+      const ro = new ResizeObserver(set);
+      const watch = () => [...doc.body.children].forEach((el) => ro.observe(el));
+      watch();
+      new MutationObserver(() => { watch(); set(); }).observe(doc.body, { childList: true, subtree: true });
+    } catch {}
+  }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLIFrameElement>('iframe[data-autoheight]').forEach((f) => {
+      f.addEventListener('load', () => fit(f));
+      if (f.contentDocument?.readyState === 'complete' && f.contentDocument.URL !== 'about:blank') fit(f);
+    });
+  });
+</script>

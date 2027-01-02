@@ -11,7 +11,9 @@ const base = process.env.SITE_BASE || '/';
 
 // Old Wix slugs → new pages, so any saved or shared link keeps working.
 const wixRedirects = {
-  '/blank-2': '/competitions/mcl/',
+  '/blank-2': '/events/#mcl',
+  // The MCL page became a tab on Events.
+  '/competitions/mcl': '/events/#mcl',
   '/BuildOrders': '/build-orders/',
   '/games/aom/build-orders': '/build-orders/',
   '/blank-1': '/merch/',

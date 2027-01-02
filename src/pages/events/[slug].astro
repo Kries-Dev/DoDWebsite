@@ -11,6 +11,9 @@ const { event } = Astro.props;
 const finished = past.some((e) => e.slug === event.slug);
 const details = 'details' in event ? (event.details as { label: string; items: string[] }[]) : [];
 const link = 'link' in event ? (event.link as { label: string; href: string }) : null;
+// Tournament-only extras next to the sign-up button: Liquipedia (blue) and a donate button for that event.
+const liquipedia = 'liquipedia' in event ? (event.liquipedia as string) : null;
+const donate = 'donate' in event ? (event.donate as string) : null;
 ---
 <Base title={event.title} description={event.tagline}>
   <section class="page-hero">
@@ -28,6 +31,8 @@ const link = 'link' in event ? (event.link as { label: string; href: string }) :
           : event.signup
             ? <a class="btn primary" href={event.signup} rel="noopener">Sign up</a>
             : <a class="btn primary" href={site.discord} rel="noopener">Sign up on Discord</a>}
+        {liquipedia && <a class="btn liquipedia" href={liquipedia} rel="noopener">Liquipedia</a>}
+        {donate && !finished && <a class="btn primary" href={site.donate} rel="noopener">{donate}</a>}
       </div>
     </div>
     <div class="wrap">

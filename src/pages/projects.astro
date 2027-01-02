@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
 import projects from '../data/projects.json';
+import ProjectTabs from '../components/ProjectTabs.astro';
 import '@fontsource/cinzel-decorative/700.css';
 const aom = projects.filter((p) => (p.game ?? 'aom') === 'aom');
 ---
 <Base title="Tools and mods" description="Deities of Death community projects for Age of Mythology: Retold — trainers, tournament tools and mods — and Game of Thrones: War for Westeros coming soon.">
+  <ProjectTabs current="projects" />
   <section class="page-hero">
     <div class="wrap stack">
       <span class="eyebrow">Projects</span>
@@ -37,7 +39,7 @@ const aom = projects.filter((p) => (p.game ?? 'aom') === 'aom');
             </div>
             <div class="btns" style="padding-top:8px">
               {p.url
-                ? <a class="btn sm light" href={p.url} rel="noopener">{p.action}</a>
+                ? <a class="btn sm" href={p.url} rel="noopener">{p.action}</a>
                 : <a class="btn sm" href={site.discord} rel="noopener">Get it on Discord</a>}
             </div>
           </article>

@@ -5,24 +5,24 @@ import Mark from './Mark.astro';
 const nav = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about/' },
-  { label: 'Games', href: '/games/' },
+  { label: 'Esports', href: '/games/' },
   { label: 'Build Orders', href: '/build-orders/' },
   { label: 'Draft', href: '/draft/' },
-  { label: 'MCL', href: '/competitions/mcl/' },
   { label: 'Events', href: '/events/' },
   { label: 'Blog', href: '/blog/' },
   { label: 'Coaching', href: '/coaching/' },
   { label: 'Projects', href: '/projects/' },
-  { label: 'Recs', href: '/recs/' },
-  { label: 'Fighter', href: '/fighter/' },
-  { label: 'Merch', href: '/merch/' },
+  { label: 'Shop', href: '/merch/' },
 ];
 // Compare without the base path (e.g. /DoDWebsite) so the active menu item works on GitHub Pages too.
 const path = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length) || '/';
 // God pages live under /games/aom/build-orders/ but belong to the Build Orders section.
+// Fighter and Recs are tabs of Projects; the old MCL page now lives under Events.
 const isCurrent = (href: string) =>
   href === '/build-orders/' ? path.startsWith('/build-orders/') || path.startsWith('/games/aom/build-orders/')
   : href === '/games/' ? path.startsWith('/games/') && !path.startsWith('/games/aom/build-orders/')
+  : href === '/projects/' ? ['/projects/', '/fighter/', '/recs/'].some((p) => path.startsWith(p))
+  : href === '/events/' ? path.startsWith('/events/') || path.startsWith('/competitions/')
   : href === '/' ? path === '/'
   : path === href || path.startsWith(href);
 ---

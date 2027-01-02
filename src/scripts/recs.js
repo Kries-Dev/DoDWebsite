@@ -305,7 +305,7 @@ function authPanel() {
   return `<div class="rr-auth card">
     <h3 class="h3">${m === 'register' ? 'Create an account' : m === 'reset' ? 'Reset your password' : 'Sign in to publish'}</h3>
     <p class="muted small">Anyone can open a rec here; publishing it to the repository needs an account.</p>
-    ${m !== 'reset' ? `<button class="btn light" data-act="google">${googleIcon()} Continue with Google</button><p class="rr-or tiny">or with email</p>` : ''}
+    ${m !== 'reset' ? `<button class="btn" data-act="google">${googleIcon()} Continue with Google</button><p class="rr-or tiny">or with email</p>` : ''}
     <form class="stack rr-auth-form" style="--gap:14px">
       <label class="field">Email<input name="email" type="email" autocomplete="email" required /></label>
       ${m !== 'reset' ? `<label class="field">Password<input name="password" type="password" autocomplete="${m === 'register' ? 'new-password' : 'current-password'}" minlength="6" required /></label>` : ''}

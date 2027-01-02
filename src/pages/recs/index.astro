@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import site from '../../data/site.json';
+import ProjectTabs from '../../components/ProjectTabs.astro';
 import '@fontsource/cinzel-decorative/700.css';
 ---
 <Base title="Recorded games" description="Watch and share Age of Mythology: Retold recorded games. Upload a .mythrec and the map, players, gods, length and winner are filled in for you.">
+  <ProjectTabs current="recs" />
   <section class="rr" id="rr-root">
     <div class="wrap rr-head">
       <div class="stack" style="--gap:14px">

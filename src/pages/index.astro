@@ -13,7 +13,8 @@ import { allBuilds, gods, godsByPantheon, contributors } from '../lib/buildOrder
 import merch from '../data/merch.json';
 import { siTwitch, siYoutube, siDiscord } from 'simple-icons';
 
-const next = upcoming[0];
+// The Hidden Cup stays off the homepage (it lives under Events), so the strip shows the next other event.
+const next = upcoming.find((e) => e.slug !== 'aom-hidden-cup');
 const latest = past[0];
 const feature = next ?? latest;
 const shop = site.shopUrl ?? site.discord;
@@ -60,7 +61,7 @@ const jsonLd = {
       <div class="stack hero-copy">
         <span class="eyebrow hero-eyebrow" data-intro-reveal style="--d:2">Since {site.founded}</span>
         <h1 class="hero-title" data-intro-reveal style="--d:3">Deities of Death<span class="hero-sub">E-Sports</span></h1>
-        <p class="lead" data-intro-reveal style="--d:4">Twenty years of competitive Age of Mythology and a record nine RTS-League titles. Now an RTS esports organisation — with Game of Thrones: War for Westeros as our next front.</p>
+        <p class="lead" data-intro-reveal style="--d:4">More than 20 years of competitive Age of Mythology and nine tournament titles. Now an RTS esports organisation — with Game of Thrones: War for Westeros as our next front.</p>
         <div class="btns" data-intro-reveal style="--d:5;padding-top:8px">
           <a class="btn primary" href={site.discord} rel="noopener">Join our Discord</a>
           <a class="btn liquipedia" href={site.liquipedia} rel="noopener">Liquipedia</a>
@@ -73,7 +74,7 @@ const jsonLd = {
     <div class="wrap" data-intro-reveal style="--d:6">
       <div class="stats" style="border-top:1px solid var(--line);border-bottom:0">
         <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Years competing, since {site.founded}</div></div>
-        <div class="stat"><div class="stat-num">9×</div><div class="stat-label">RTS-League champions</div></div>
+        <div class="stat"><div class="stat-num">9×</div><div class="stat-label">Tournament titles</div></div>
         <div class="stat"><div class="stat-num">{site.discordMembers}</div><div class="stat-label">Discord members</div></div>
         <div class="stat"><div class="stat-num">{allBuilds.length}</div><div class="stat-label">Build orders</div></div>
       </div>
@@ -104,8 +105,8 @@ const jsonLd = {
       </div>
       <div class="games-row">
         <GameCard game="aom" active status={`Active · since ${site.founded}`} title="Age of Mythology: Retold"
-          text="Where DoD was born. The Mythic Clan League, monthly FFAs, coaching and the community's build-order library for all 23 gods."
-          links={[{ label: 'Game hub', href: '/games/aom/' }, { label: 'Build orders', href: '/build-orders/' }, { label: 'MCL', href: '/competitions/mcl/' }, { label: 'Mods', href: '/projects/' }]} />
+          text="Where DoD was born: the Mythic Clan League, monthly FFAs, coaching and the community's build-order library for all 23 gods."
+          links={[{ label: 'Game hub', href: '/games/aom/' }, { label: 'Build orders', href: '/build-orders/' }, { label: 'MCL', href: '/events/#mcl' }, { label: 'Mods', href: '/projects/' }]} />
         <GameCard game="wfw" status="Launching 2027" title="Game of Thrones: War for Westeros"
           text="Our second title, from its launch. Build orders and guides follow when the game is out."
           links={[{ label: 'Game hub', href: '/games/war-for-westeros/' }, { label: 'Build orders', href: '/build-orders/#got' }]} />
@@ -118,10 +119,11 @@ const jsonLd = {
       <div class="stack">
         <span class="eyebrow">Our league</span>
         <h2 class="display-l">Mythic Clan League</h2>
-        <p class="lead">A premier 3v3 clan tournament for Age of Mythology: Retold — group stage, then double-elimination playoffs. Season 1 ran from 6 April to 10 July 2026: 25 teams, 15 clans, €1,000 prize pool. Season II is coming.</p>
+        <p class="lead">A premier 3v3 clan team tournament for Age of Mythology: Retold — group stage, then double-elimination playoffs. Season 1 ran from 6 April to 10 July 2026: 25 teams, 15 clans, €1,000 prize pool. Season II is coming.</p>
         <div class="btns">
-          <a class="btn primary" href="/competitions/mcl/">Bracket and standings</a>
-          <a class="btn" href="/competitions/mcl/#podcast">MCL podcast</a>
+          <a class="btn primary" href="/events/#mcl">Bracket and standings</a>
+          <a class="btn liquipedia" href={site.mclLiquipedia} rel="noopener">Liquipedia</a>
+          <a class="btn" href="/events/#mcl-podcast">MCL podcast</a>
         </div>
       </div>
       <Video id={media.podcast[0].id} title={media.podcast[0].title} />
@@ -130,21 +132,6 @@ const jsonLd = {
 
   <section class="section">
     <div class="wrap split">
-      <a class="feat-img feat-crest" href="/events/#hidden-cup"><img src="/hidden-cup/crest-640.webp" alt="AoM Hidden Cup crest" width="640" height="639" loading="lazy" /></a>
-      <div class="stack">
-        <span class="eyebrow">Tournament · January 2027</span>
-        <h2 class="display-l">AoM Hidden Cup</h2>
-        <p class="lead">Every player competes under a Hidden Identity, so nobody knows who they're up against. Only the main admins know who is behind each account. The bracket is drawn live on 4 January and the first matches start on 11 January 2027.</p>
-        <div class="btns">
-          <a class="btn primary" href="/events/#hidden-cup">About the Hidden Cup</a>
-          <a class="btn" href={site.discord} rel="noopener">Follow it on Discord</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap section split">
       <div class="stack">
         <span class="eyebrow">Build order compendium</span>
         <h2 class="display-l">Every god, every opening</h2>
@@ -158,8 +145,8 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap split">
+  <section class="band">
+    <div class="wrap section split">
       <a class="feat-img" href="/draft/"><img src="/draft/draft-home.webp" alt="The DoD Draft start screen" width="1280" height="720" loading="lazy" /></a>
       <div class="stack">
         <span class="eyebrow">Pick, ban, play</span>
@@ -200,7 +187,7 @@ const jsonLd = {
   <section class="band">
     <div class="wrap section split">
       <div class="stack">
-        <span class="eyebrow">New · DoD Fighter</span>
+        <span class="eyebrow">An original DoD game</span>
         <h2 class="display-l">DoD Fighter</h2>
         <p class="lead">Waiting for a game? Step onto the rainy streets as your own 2.5D fighter. Clear stage mode, settle rivalries in 1 vs 1 or team fights, and climb the ranked ladder.</p>
         <div class="btns">
@@ -260,10 +247,10 @@ const jsonLd = {
     <div class="wrap grid" style="--min:340px">
       <div class="card panel merch">
         <div class="stack" style="--gap:16px">
-          <span class="eyebrow">Merch</span>
+          <span class="eyebrow">Shop</span>
           <h2 class="h2">Suit up</h2>
-          <p class="muted">Official Deities of Death gear: shirts and hoodies for those who command the battlefield, plus handmade reaper figurines. Checkout runs through our partner Fourthwall.</p>
-          <div class="btns"><a class="btn light" href="/merch/">See all merch</a></div>
+          <p class="muted">Official Deities of Death Esports gear: shirts and hoodies for those who command the battlefield, plus handmade reaper figurines. Checkout runs through our partner Fourthwall.</p>
+          <div class="btns"><a class="btn light" href="/merch/">Visit the shop</a></div>
         </div>
         <div class="merch-pics">
           {merchShirt && <a class="merch-pic" href="/merch/" aria-label="DoD Casual-T"><img src={`${merchShirt.img}-600.webp`} alt="Black DoD Casual-T with the reaper" width="600" height="800" loading="lazy" /></a>}
@@ -275,7 +262,7 @@ const jsonLd = {
         <h2 class="h2">Support DoD</h2>
         <p class="muted">Enjoying the league, the tools and the streams? Support DoD with a tip. Sponsors and partners: get in touch.</p>
         <div class="btns">
-          <a class="btn" href={site.donate} rel="noopener">Donate</a>
+          <a class="btn primary" href={site.donate} rel="noopener">Donate</a>
           <a class="btn" href={`mailto:${site.businessEmail}`}>Business enquiries</a>
         </div>
       </div>
@@ -298,8 +285,6 @@ const jsonLd = {
   .feat-img { display: block; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 9; background: #000; }
   .feat-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s var(--ease-out); }
   @media (hover: hover) { .feat-img:hover img { transform: scale(1.03); } }
-  .feat-crest { border: 0; background: radial-gradient(ellipse at 50% 55%, rgba(227, 169, 59, 0.16), transparent 65%); position: relative; }
-  .feat-crest img { position: absolute; inset: 6% 0; width: 100%; height: 88%; object-fit: contain; }
   .home-hero { position: relative; overflow: hidden; }
   .hero-grid { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; padding-block: clamp(56px, 9vw, 112px) 56px; }
   .hero-copy { grid-column: 1 / span 7; min-width: 0; }
